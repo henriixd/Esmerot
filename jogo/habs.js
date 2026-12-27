@@ -20,7 +20,7 @@ const manaOf=h=>h.mp?Math.round(ST.mp*h.mp/100):h.m;
 const HT={strike:'Golpe em um alvo',area:'Atinge tudo em volta',tarea:'Atinge a área do alvo',wave:'Onda para a frente',heal:'Cura',buff:'Fortalece você',multi:'Vários golpes no alvo',chain:'Pula de inimigo em inimigo',rain:'Cai várias vezes no mesmo lugar',drain:'Fere e cura você',dash:'Salta até o alvo e golpeia',bless:'Mais dano, velocidade e regeneração por 15 s',bigheal:'Cura grande com regeneração',reap:'Fere todos em volta e cura você'};
 function fillSlots(){for(const h of HAB[S.voc])if(knows(h)&&!S.hk.includes(h.id)&&!S.seenH[h.id]){S.seenH[h.id]=1;const i=S.hk.indexOf('');if(i>=0)S.hk[i]=h.id}}
 function learn(k){if(S.sec.includes(k)){log('Você já conhece essa habilidade. Venda o pergaminho ou guarde para um amigo.','warn');return false}S.sec.push(k);const h=SECR[k],i=S.hk.indexOf('');if(i>=0)S.hk[i]=h.id;big(h.n+'!','#ff5ad0');log(`Você aprendeu a habilidade secreta ${h.n}! Coloque na barra em Magias.`,'epic');SFX.rare();shake=now()+500;dirty=1;save(true);return true}
-const inTiles=(tl)=>{const h=new Set(tl.map(a=>I(a[0],a[1]))),r=regOf(P.x,P.y);return MB.filter(q=>!q.dead&&q.reg==r&&h.has(I(q.x,q.y)))};
+const inTiles=(tl)=>{const h=new Set(tl.map(a=>I(a[0],a[1]))),r=regOf(P.x,P.y);return[...MB,...(S.pvp?Object.values(peers).filter(p=>!pvpNo(p)):[])].filter(q=>!q.dead&&q.reg==r&&h.has(I(q.x,q.y)))};
 function healMe(h){h=Math.round(h);if(!(h>0)||S.hp<=0)return;S.hp=Math.min(ST.hp,S.hp+h);float(P.x,P.y,'+'+h,'#6dff7a');dirty=1}
 function cast(i){if(!playing||S.hp<=0)return;const t=now();if(i==6||i==7)return quick(i==6?'hp':'mp');
  const st=i==5,dr=st&&S.skin=='dragao';if(st&&!dr&&!STAFF[ST.el])return log('Equipe uma arma mágica para usar o poder dela.','warn');
