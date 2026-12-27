@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Esmerot</title>
+<style>html,body{margin:0;height:100%;background:#000}#st{position:fixed;inset:0;display:grid;place-content:center;color:#ffcf4a;font:22px monospace;text-align:center}</style></head><body><div id="st">Esmerot</div>
+<script src="jogo.js"></script>
+<script>
+// Carrega o jogo mais novo: o guardado no aparelho ou o que veio no aplicativo. Se houver atualização na internet, baixa sozinho.
+(async()=>{
+const URL_='https://raw.githubusercontent.com/henriixd/esmerot/main/',st=document.getElementById('st');
+const ok=b=>b&&Number.isInteger(b.v)&&typeof b.body=='string'&&typeof b.css=='string'&&Array.isArray(b.js)&&b.js.every(s=>typeof s=='string')&&b.assets&&typeof b.assets['atlas.png']=='string';
+const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
+const idb=(m,f)=>new Promise(r=>{try{const q=indexedDB.open('esmerot-app',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onerror=()=>r(null);q.onsuccess=()=>{const t=q.result.transaction('k',m),s=f(t.objectStore('k'));t.oncomplete=()=>r(s.result);t.onerror=t.onabort=()=>r(null)}}catch(e){r(null)}});
+const get=async(f,ms)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(URL_+f+'?t='+Date.now(),{signal:c.signal,cache:'no-store'});return r.ok?await r.json():null}catch(e){return null}finally{clearTimeout(t)}};
+// versão que travou ao abrir duas vezes não é usada de novo
+const tr=JSON.parse(ls('app.try')||'null');if(tr&&tr.n>=2){ls('app.bad',tr.v);ls('app.try',null)}const bad=+ls('app.bad')||0;
+let cur=window.BUNDLE;const sv=await idb('readonly',s=>s.get('b'));if(ok(sv)&&sv.v>cur.v&&sv.v!=bad)cur=sv;
+const update=async(have,ms)=>{const i=await get('versao.json',ms);if(!i||!(i.v>have)||i.v==bad)return null;st.textContent='Baixando atualização...';const b=await get('jogo.json',90000);if(!ok(b)||!(b.v>have)||b.v==bad)return null;await idb('readwrite',s=>s.put(b,'b'));return b};
+cur=await update(cur.v,3500)||cur;
+if(cur!=window.BUNDLE)ls('app.try',JSON.stringify({v:cur.v,n:(tr&&tr.v==cur.v?tr.n:0)+1}));
+window.APP=cur.v;window.APP_OK=()=>ls('app.try',null);window.BUNDLE=null;
+const blob=(d,t)=>URL.createObjectURL(new Blob([d],{type:t}));window.ASSET={};for(const k in cur.assets)window.ASSET[k]=blob(Uint8Array.from(atob(cur.assets[k]),c=>c.charCodeAt(0)),'image/png');
+const s=document.createElement('style');s.textContent=cur.css.replace(/url\((atlas|panel)\.png\)/g,(m,k)=>`url(${ASSET[k+'.png']})`);document.head.append(s);
+const l=document.createElement('link');l.rel='icon';l.id='icone';l.href=cur.icon;document.head.append(l);
+document.body.className='pre';document.body.innerHTML=cur.body;
+for(const j of cur.js)await new Promise((r,e)=>{const x=document.createElement('script');x.src=blob(j,'text/javascript');x.onload=r;x.onerror=e;document.body.append(x)});
+// jogando por muito tempo: baixa a novidade e usa na próxima vez que abrir
+let have=cur.v;setInterval(async()=>{const b=await update(have,8000);if(b){have=b.v;try{log('Chegou uma atualização! Ela entra quando você abrir o jogo de novo.','good')}catch(e){}}},15*60e3);
+})();
+</script></body></html>

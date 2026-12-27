@@ -1,0 +1,95 @@
+// Esmerot: gera o mundo. É sempre igual para todos os jogadores (mesma semente).
+const W=200,H=124,T=32;
+function rngOf(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const REG=[{n:'Esmerot',x:0,y:0,w:120,h:120},{n:'Esgoto',x:124,y:2,w:34,h:32,g:9,w_:'w_slime4',m:['rat','rat','roach','bat','worm'],q:30,lv:1},{n:'Cripta de Mortgar',x:162,y:2,w:36,h:36,g:12,w_:'w_crypt6',m:['skel','ghoul','ghost','vamp','lich'],b:'lichb',q:34,lv:16},{n:'Ninho da Viúva',x:124,y:40,w:34,h:36,g:10,w_:'w_lair4',m:['spider','redb','tara','tara','wspi'],b:'orbs',q:34,lv:16},{n:'Covil dos Dragões',x:162,y:42,w:36,h:36,g:9,w_:'w_orc5',m:['drag','drag','firg','gdrag'],b:'sdrag',q:24,lv:45},{n:'Inferno',x:124,y:82,w:74,h:40,g:11,w_:'w_volc4',m:['hhound','rdev','demon','rdev'],b:'fiend',q:34,lv:55}];
+// chão: sprites, quantidade, bloqueia
+const GR=[null,['grass',3],['ge_full',0],['sand',8],['swamp',4],['ice',4],['water',6,1],['cobble',7],['lime',6],['pebble',6],['lair',6],['volc',6],['rect',4],['lava',0,1],['deep',6,1]];
+const MMC=['#000','#1f6b22','#b58a3c','#c9a457','#6b3f16','#4d86a8','#2fa8b8','#6b6b70','#d8bd82','#4a3520','#24421a','#5c1414','#3b3b40','#ff6a00','#1c3f9c'];
+const OB=[null];const OBI={};
+function ob(k,o={}){if(!(k in OBI)){OBI[k]=OB.length;OB.push({k,b:1,...o})}return OBI[k]}
+const WALLC={w_gray4:'#9a9aa0',w_brown4:'#a4572c',w_slime4:'#3f6f4c',w_crypt6:'#5a5f6a',w_lair4:'#6d5a1a',w_orc5:'#5f4a14',w_volc4:'#a01212'};
+for(const k in WALLC)ob(k,{s:1,wall:+k.slice(-1),c:WALLC[k],k:k.slice(0,-1)});
+const TREEC='#0f4414';
+const G=new Uint8Array(W*H),O=new Uint8Array(W*H),PORT={},NPC=[],SPAWN=[],I=(x,y)=>y*W+x;
+const TOWN={x:47,y:49,w:27,h:23,cx:60,cy:62};
+const inTown=(x,y)=>x>=TOWN.x&&x<TOWN.x+TOWN.w&&y>=TOWN.y&&y<TOWN.y+TOWN.h;
+const regOf=(x,y)=>{for(let i=0;i<REG.length;i++){const r=REG[i];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return i}return-1};
+const blockedT=(x,y)=>{if(x<0||y<0||x>=W||y>=H)return true;const g=G[I(x,y)],o=O[I(x,y)];return !g||!!GR[g][2]||!!(o&&OB[o].b)};
+const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
+{
+ const R=rngOf(20261227),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[Math.floor(R()*a.length)];
+ const N=[];for(let i=0;i<400;i++)N.push(R());
+ const ns=(x,y,s)=>{x/=s;y/=s;const a=Math.floor(x),b=Math.floor(y),u=x-a,v=y-b,f=(i,j)=>N[((i+50)*7+(j+50)*31)%400],h=t=>t*t*(3-2*t);return(f(a,b)*(1-h(u))+f(a+1,b)*h(u))*(1-h(v))+(f(a,b+1)*(1-h(u))+f(a+1,b+1)*h(u))*h(v)};
+ // superfície
+ for(let y=0;y<120;y++)for(let x=0;x<120;x++){
+  const n=(ns(x,y,9)-.5)*14,e=Math.min(x,y,119-x,119-y)+(ns(x+300,y,6)-.5)*5;let g=1;
+  if(y+n<32)g=5;else if(y+n>90)g=3;else if(x+n<30)g=4;
+  if(e<4)g=14;else if(e<6.5)g=6;else if(e<8.5&&g==1)g=3;
+  if(g==1&&ns(x+70,y+90,7)>.8&&Math.hypot(x-60,y-60)>20)g=6;
+  if(g==4&&ns(x+10,y+40,5)>.68)g=6;
+  G[I(x,y)]=g}
+ // estradas
+ const road=(x0,y0,x1,y1)=>{let x=x0,y=y0,k=0;while((x!=x1||y!=y1)&&k++<600){const dx=x1-x,dy=y1-y;if(R()*(Math.abs(dx)+Math.abs(dy))<Math.abs(dx))x+=Math.sign(dx);else y+=Math.sign(dy);
+   for(let j=0;j<3;j++)for(let i=0;i<3;i++){const p=I(x+i-1,y+j-1);G[p]=G[p]==5||G[p]==3?G[p]:2;ROAD[p]=1}}};
+ const ROAD=new Uint8Array(W*H);
+ const ENT={cripta:[32,86],aranha:[33,36],dragao:[92,34]};
+ road(60,72,60,104);road(60,49,60,16);road(47,60,16,60);road(74,60,104,60);road(47,60,40,74);road(40,74,...ENT.cripta);road(60,40,46,38);road(46,38,...ENT.aranha);road(84,60,86,46);road(86,46,...ENT.dragao);
+ // vila
+ const set=(x,y,g,o=0)=>{G[I(x,y)]=g;O[I(x,y)]=o};
+ for(let y=TOWN.y;y<TOWN.y+TOWN.h;y++)for(let x=TOWN.x;x<TOWN.x+TOWN.w;x++){const b=x==TOWN.x||y==TOWN.y||x==TOWN.x+TOWN.w-1||y==TOWN.y+TOWN.h-1,gate=(Math.abs(x-60)<=1)||(Math.abs(y-60)<=1);set(x,y,7,b&&!gate?OBI.w_gray4:0)}
+ const house=(x,y,w,h,dx,dy)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++){const b=!i||!j||i==w-1||j==h-1;set(x+i,y+j,8,b?OBI.w_brown4:0)}set(dx,dy,8,ob('door',{b:0}))};
+ house(49,51,7,6,52,56);house(65,51,7,6,68,56);house(49,64,7,6,52,64);house(65,64,7,6,68,64);
+ for(let y=57;y<=59;y++)for(let x=57;x<=63;x++)G[I(x,y)]=8;
+ O[I(60,57)]=ob('fount',{an:2,l:3});
+ const fire=ob('fire',{an:8,l:5}),col=ob('col1'),col4=ob('col4');
+ for(const[x,y]of[[57,57],[63,57],[57,65],[63,65],[50,60-3+1],[71,58],[50,52],[66,52]])O[I(x,y)]=fire;
+ O[I(58,52)]=ob('st_angel');O[I(62,52)]=ob('st_sword');O[I(58,69)]=ob('st_dragon');O[I(62,69)]=ob('st_hydra');
+ NPC.push({x:53,y:53,s:'n_smith',n:'Ferreiro Tobias',t:'smith'},{x:69,y:53,s:'n_alch',n:'Alquimista Nira',t:'alch'},{x:55,y:61,s:'n_capt',n:'Capitã Bruna',t:'task'},{x:65,y:61,s:'n_mage',n:'Mago Eldrin',t:'tele'},{x:60,y:59,s:'n_heal',n:'Curandeira Lis',t:'heal'},{x:62,y:65-1,s:'n_merc',n:'Mercador Zaki',t:'merc'});
+ for(const p of NPC)O[I(p.x,p.y)]=ob('npc',{b:1,inv:1});
+ // decoração
+ const tg=['mang0','mang1','tree_green1','tree_green2','tree_green1','tree_green2'].map(k=>ob(k,{c:TREEC,tree:1})),ts=['tree_snow1','tree_snow2'].map(k=>ob(k,{c:'#cfe6f2',tree:1})),to=['tree_red1','tree_lightred1','tree_yellow1'].map(k=>ob(k,{c:'#c0611c',tree:1})),tm=['mang0','mang1','mang2'].map(k=>ob(k,{c:'#2c3a12',tree:1})),bu=[0,1,2].map(i=>ob('bush'+i,{b:0,c:'#2a7a2a'})),fl=['flower_red','flower_yellow','flower_blue'].map(k=>ob(k,{b:0,flat:1})),grave=ob('grave'),rock=ob('volcano',{c:'#555'});
+ for(let y=3;y<117;y++)for(let x=3;x<117;x++){const p=I(x,y),g=G[p];if(inTown(x,y)||ROAD[p]||O[p]||g==6||g==14)continue;const r=R(),d=ns(x+20,y+20,6);
+  if(g==1){const orcs=x>84;if(r<(d>.55?.2:.07))O[p]=pick(orcs?to:tg);else if(r<.26&&r>.23)O[p]=pick(bu);else if(r>.93)O[p]=pick(fl)}
+  else if(g==5){if(r<(d>.6?.16:.04))O[p]=pick(ts);else if(r>.99)O[p]=rock}
+  else if(g==4){if(r<(d>.5?.16:.06))O[p]=pick(tm)}
+  else if(g==3){if(r<.012)O[p]=col;else if(r<.02)O[p]=col4;else if(r>.985)O[p]=rock}
+  if(g!=6&&Math.hypot(x-32,y-86)<9&&r>.8)O[p]=grave}
+ // acampamentos dos orcs
+ for(const[x,y]of[[96,52],[100,70],[90,78]]){for(let j=-4;j<=4;j++)for(let i=-5;i<=5;i++){const b=Math.abs(i)==5||Math.abs(j)==4;set(x+i,y+j,9,b&&Math.abs(i)>1&&Math.abs(j)>1||b&&R()<.35&&Math.abs(i)>1&&Math.abs(j)>1?OBI.w_orc5:0)}O[I(x,y)]=fire}
+ // cavernas
+ for(let i=1;i<REG.length;i++){const r=REG[i];let a=[];const at=(x,y)=>x<1||y<1||x>=r.w-1||y>=r.h-1?1:a[y*r.w+x];
+  for(let k=0;k<r.w*r.h;k++)a.push(R()<.42?1:0);
+  for(let s=0;s<5;s++){const b=[];for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){let c=0;for(let j=-1;j<2;j++)for(let q=-1;q<2;q++)c+=at(x+q,y+j);b.push(c>=5?1:0)}a=b}
+  // liga tudo com túneis
+  const seen=new Int16Array(r.w*r.h).fill(-1),comps=[];
+  for(let y=1;y<r.h-1;y++)for(let x=1;x<r.w-1;x++){if(at(x,y)||seen[y*r.w+x]>=0)continue;const q=[[x,y]],id=comps.length;seen[y*r.w+x]=id;for(let n=0;n<q.length;n++){const[c,d]=q[n];for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]])if(!at(c+e,d+f)&&seen[(d+f)*r.w+c+e]<0){seen[(d+f)*r.w+c+e]=id;q.push([c+e,d+f])}}comps.push(q)}
+  comps.sort((p,q)=>q.length-p.length);
+  for(let c=1;c<comps.length;c++){if(comps[c].length<8){for(const[x,y]of comps[c])a[y*r.w+x]=1;continue}let[x,y]=pick(comps[c]);const[u,v]=pick(comps[0]);while(x!=u||y!=v){if(x!=u&&(R()<.5||y==v))x+=Math.sign(u-x);else y+=Math.sign(v-y);a[y*r.w+x]=0;if(x+1<r.w-1)a[y*r.w+x+1]=0}}
+  const free=[];
+  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){const p=I(r.x+x,r.y+y);if(!at(x,y)){G[p]=r.g;free.push([r.x+x,r.y+y])}else{let n=0;for(let j=-1;j<2;j++)for(let q=-1;q<2;q++)n+=!at(x+q,y+j);G[p]=n?r.g:0;if(n)O[p]=OBI[r.w_]}}
+  // entrada no canto mais baixo à esquerda; chefe no ponto mais longe
+  const open=([x,y])=>{for(let j=-1;j<2;j++)for(let q=-1;q<2;q++)if(blockedT(x+q,y+j))return 0;return 1};
+  const op=free.filter(open);r.free=free;r.op=op;op.sort((p,q)=>(p[0]-p[1])-(q[0]-q[1]));r.in=op[0];r.far=op.reduce((m,p)=>Math.hypot(p[0]-r.in[0],p[1]-r.in[1])>Math.hypot(m[0]-r.in[0],m[1]-r.in[1])?p:m,op[0]);
+  const lava=i==4||i==5?13:i==1?6:0;if(lava)for(let k=0;k<(i==5?26:9);k++){const[x,y]=pick(op);if(Math.hypot(x-r.in[0],y-r.in[1])>5&&Math.hypot(x-r.far[0],y-r.far[1])>4&&open([x,y]))G[I(x,y)]=lava}
+  for(let k=0;k<(i==5?20:10);k++){const[x,y]=pick(op);if(Math.hypot(x-r.in[0],y-r.in[1])>2&&open([x,y])&&G[I(x,y)]==r.g&&!(x==r.far[0]&&y==r.far[1]))O[I(x,y)]=k%3==0?fire:i==2?pick([grave,ob('sarc')]):i==5?pick([ob('st_imp'),ob('st_wraith')]):pick([col4,ob('col6')])}
+ }
+ const link=(x,y,s1,r,s2,n)=>{const[ix,iy]=r.in;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){O[I(x+i,y+j)]=0;if(GR[G[I(x+i,y+j)]][2])G[I(x+i,y+j)]=2}O[I(x,y)]=ob(s1,{b:0,c:'#ff40ff',l:2});O[I(ix,iy)]=ob(s2,{b:0,c:'#ff40ff',l:3});PORT[I(x,y)]={x:ix,y:iy+1,r};PORT[I(ix,iy)]={x,y:y+1};r.gate=[x,y+1];for(const[a,b]of[[ix,iy+1],[x,y+1]])if(blockedT(a,b)){O[I(a,b)]=0}};
+ link(57,67,'grate',REG[1],'up');link(...ENT.cripta,'crypt',REG[2],'up');link(...ENT.aranha,'lairdoor',REG[3],'up');link(...ENT.dragao,'down',REG[4],'up');
+ {const f=REG[4].op.slice().sort((a,b)=>Math.hypot(b[0]-REG[4].in[0],b[1]-REG[4].in[1])-Math.hypot(a[0]-REG[4].in[0],a[1]-REG[4].in[1]));const q=f.find(p=>Math.hypot(p[0]-REG[4].far[0],p[1]-REG[4].far[1])>8)||f[3];link(q[0],q[1],'hellgate',REG[5],'portal0')}
+ // acessível a pé
+ var REACH=new Uint8Array(W*H);{const q=[[60,62]];REACH[I(60,62)]=1;for(let n=0;n<q.length;n++){const[x,y]=q[n],po=PORT[I(x,y)];if(po&&!REACH[I(po.x,po.y)]){REACH[I(po.x,po.y)]=1;q.push([po.x,po.y])}for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+e,b=y+f;if(!blockedT(a,b)&&!REACH[I(a,b)]){REACH[I(a,b)]=1;q.push([a,b])}}}}
+ // criaturas
+ const used=new Set(),sp=(k,x,y)=>{const p=I(x,y);if(used.has(p)||!REACH[p]||PORT[p]||inTown(x,y))return 0;used.add(p);SPAWN.push([k,x,y]);return 1};
+ const near=(x,y)=>Math.hypot(x-60,y-60);
+ for(let k=0,c=0;k<9000&&c<340;k++){const nr=c<110,x=nr?ri(26,94):ri(6,113),y=nr?ri(30,90):ri(6,113),g=G[I(x,y)],d=near(x,y);let m;
+  if(d<15||nr&&d>37)continue;
+  if(g==5)m=y>24?['pbear','ibeast','pbear']:d>50&&R()<.12?['idrag']:['ibeast','fgiant','fgiant'];
+  else if(g==3&&y>78)m=y<96?['scor','scor','anub']:d>54&&R()<.3?['sphinx']:['anub','escor'];
+  else if(g==4)m=x>22?['frog','mocc','mocc']:R()<.18?['hydra']:['naga','mocc'];
+  else if(g==1||g==2)m=x>82?['orc','orc','orcw','orcm']:Math.hypot(x-32,y-86)<12?['skel','skel','ghoul']:d<24?['adder','hog','rat','bat','hog']:d<34?['wolf','spider','goblin','hog']:['wolf','goblin','bear','spider'];
+  else continue;
+  if(sp(pick(m),x,y))c++}
+ for(const[x,y]of[[96,52],[100,70],[90,78]])for(let k=0;k<7;k++)sp(pick(['orcw','orck','orcm','orck']),x+ri(-3,3),y+ri(-2,2));
+ sp('orcb',100,72);
+ for(let i=1;i<REG.length;i++){const r=REG[i];let c=0;for(let k=0;k<900&&c<r.q;k++){const[x,y]=pick(r.free),d=Math.hypot(x-r.in[0],y-r.in[1])/Math.hypot(r.far[0]-r.in[0],r.far[1]-r.in[1]);if(d<.14)continue;const n=r.m.length;if(sp(r.m[Math.max(0,Math.min(n-1,Math.floor(d*n*(.55+R()*.6))))],x,y))c++}if(r.b)sp(r.b,...r.far)}
+}
