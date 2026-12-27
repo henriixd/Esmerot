@@ -19,6 +19,7 @@ const iv=(it,k)=>{const b=ITEMS[it.i][k]||0;return b?Math.max(b,Math.round(b*RAR
 let ST={};
 function calc(){const l=lvOf(S.xp),v=VOC[S.voc],s={lv:l,hp:150+v.hp*(l-1),mp:60+v.mp*(l-1),atk:0,def:0,arm:0,ml:S.sk.m[0],crit:3,spd:0,rng:1,el:'fisico'};
  for(const k in S.eq){const it=S.eq[k];if(!it)continue;for(const a of['hp','mp','atk','def','arm','ml','crit','spd'])s[a]+=iv(it,a);if(it.r>=2)s.hp+=it.r*ITEMS[it.i].lv;if(k=='arma'){s.rng=ITEMS[it.i].rng||1;s.el=ITEMS[it.i].el||'fisico'}}
+ const pt=S.pt||{};s.hp+=(pt.v||0)*5;s.mp+=(pt.i||0)*10;s.arm+=Math.round((pt.d||0)*.3);s.crit=Math.round((s.crit+Math.min(25,Math.sqrt(pt.a||0)*.9))*10)/10;s.spd+=Math.min(30,Math.sqrt(pt.a||0)*1.2);s.fo=(pt.f||0)*.35;s.in=(pt.i||0)*.45+(pt.f||0)*.2;
  const K=S.skin&&SKINS[S.skin]&&SKINS[S.skin].b;s.dmg=1;if(K){s.hp=Math.round(s.hp*(1+K.hp/100));s.arm=Math.round((s.arm+5)*(1+K.arm/100));s.spd+=K.spd;s.dmg=1+K.dmg/100}
  s.step=clamp(290-l*.8-s.spd*1.5,150,290)*(P.buff.spd>now()?.68:1);return ST=s}
 const bagCap=()=>BAGS[S.bl][0],count=i=>S.bag.reduce((n,b)=>n+(b.i==i?b.q||1:0),0);
@@ -28,11 +29,12 @@ function give(it){it={...it};if(ITEMS[it.i].st){const b=S.bag.find(b=>b.i==it.i)
  if(S.bag.length>=bagCap()){const g=sellP(it)*(it.q||1);S.gold+=g;log(`Mochila cheia! ${ITEMS[it.i].n} foi vendido por ${g} de ouro.`,'warn');return false}S.bag.push(it);dirty=1;return true}
 function take(i,q){const b=S.bag.find(b=>b.i==i);if(!b||b.q<q)return false;b.q-=q;if(!b.q)S.bag.splice(S.bag.indexOf(b),1);dirty=1;return true}
 function skill(k,n){if(k=='m'&&S.voc<2)n*=.5;const s=S.sk[k];s[1]+=n;const need=()=>k=='m'?Math.round(400*Math.pow(S.voc>1?1.1:1.6,s[0]-(S.voc>1?5:1))):SKN(s[0]);while(s[1]>=need()){s[1]-=need();s[0]++;log(`Você avançou em ${k=='m'?'Magia':k=='d'?'Defesa':VOC[S.voc].n=='Arqueiro'?'Distância':'Combate'}: ${s[0]}!`,'good');dirty=1}s[2]=need()}
-function gainXp(n){const a=lvOf(S.xp);S.xp=Math.min(xpFor(MAXLV),S.xp+n);const b=lvOf(S.xp);dirty=1;if(b>a){S.gems+=5*(b-a);calc();S.hp=ST.hp;S.mp=ST.mp;log(`Você subiu do nível ${a} para o nível ${b}!`,'good');big(b>=MAXLV?'NÍVEL MÁXIMO!':`Nível ${b}!`,'#ffd84a');SFX.lvl();fx.push({t:now(),k:'ring',x:P.x,y:P.y});
+function gainXp(n){const a=lvOf(S.xp);S.xp=Math.min(xpFor(MAXLV),S.xp+n);const b=lvOf(S.xp);dirty=1;if(b>a){S.gems+=5*(b-a);calc();S.hp=ST.hp;S.mp=ST.mp;log(`Você subiu do nível ${a} para o nível ${b}!`,'good');big(b>=MAXLV?'NÍVEL MÁXIMO!':`Nível ${b}!`,'#ffd84a');log(`Você ganhou ${3*(b-a)} pontos de status!`,'good');SFX.lvl();fx.push({t:now(),k:'ring',x:P.x,y:P.y});
   for(const s of SP[S.voc])if(s.lv>a&&s.lv<=b)log(`Nova habilidade: ${s.n}!`,'good');save(true)}}
 let talk=()=>{};
 // ---------- textos e efeitos
 const fl=[],fx=[];let bigT=null;
+const ptFree=()=>Math.max(0,3*(lvOf(S.xp)-1)-Object.values(S.pt).reduce((a,b)=>a+b,0));
 const float=(x,y,t,c)=>{fl.push({x,y,t,c,s:now(),o:rnd(-6,6)});if(fl.length>60)fl.shift()};
 const big=(t,c)=>{bigT={t,c,s:now()}};
 const logEl=$('#log');function log(t,c='',who){const p=el('p',c);if(who)p.append(el('b','',who+': '));p.append(t);const d=new Date();p.prepend(el('time','',String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+' '));logEl.append(p);while(logEl.childElementCount>90)logEl.firstChild.remove();logEl.scrollTop=1e6}
@@ -106,8 +108,8 @@ function reward(m){const M=MON[m.k],mult=P.buff.xp>now()?1.5:1,x=Math.round(M.xp
  gainXp(x);dirty=1}
 // ---------- ataque e magias
 const manual=()=>held.size>0;
-function wdmg(){const l=ST.lv,sk=S.voc>1?ST.ml*1.6+8:S.sk.a[0];return(ST.atk*.85+sk*ST.atk*.032+l*.5)*rnd(.45,1)}
-const sdmg=k=>(ST.lv*1+(S.voc>1?ST.ml*2.2:S.sk.a[0]*1)+ST.atk*.9)*k*rnd(.8,1.15);
+function wdmg(){const l=ST.lv,sk=S.voc>1?ST.ml*1.6+8:S.sk.a[0];return(ST.atk*.85+sk*ST.atk*.032+l*.5+ST.fo)*rnd(.45,1)}
+const sdmg=k=>(ST.lv*1+(S.voc>1?ST.ml*2.2:S.sk.a[0]*1)+ST.atk*.9+ST.in)*k*rnd(.8,1.15);
 function autoAtk(){if(!target||S.hp<=0)return;const m=target;if(m.dead||m.reg!=regOf(P.x,P.y)||dist(P,m)>14){target=null;dirty=1;return}
  const t=now();if(t<P.atk||safe(P))return;const D=dist(P,m);if(D>ST.rng||(D>1&&!los(P.x,P.y,m.x,m.y)))return;P.atk=t+1000;const d=wdmg(),r=ST.rng>1;P.far=r;lungeAt(P,m);face(m);if(S.voc>1)P.castT=t-60;
  if(r){playFx(1,P.x,P.y,m.x,m.y,ST.el);ring('e',[1,P.x,P.y,m.x,m.y,ST.el,0]);snd(420,.06,'triangle',.05,200);setTimeout(()=>dmgMob(m,d,ST.el),60+D*45)}else{ring('e',[0,P.x,P.y,m.x,m.y,'fisico',0]);setTimeout(()=>{playFx(0,P.x,P.y,m.x,m.y,'fisico');dmgMob(m,d,'fisico')},130)}
@@ -118,7 +120,7 @@ const glow=(o,e)=>{o.castT=now();const c=EL[e]?EL[e][0]:'#ffd84a';fx.push({t:now
 function cast(i){if(!playing||S.hp<=0)return;const t=now();if(i==6||i==7)return quick(i==6?'hp':'mp');const st=i==5,dr=st&&S.skin=='dragao';if(st&&!dr&&!STAFF[ST.el])return log('Equipe uma arma mágica para usar o poder dela.','warn');
  const s=dr?{...BREATH,lv:1,m:20+ST.lv,cd:5000}:st?{...STAFF[ST.el],el:ST.el,lv:1,m:25+ST.lv,cd:5000}:SP[S.voc][i];if(ST.lv<s.lv)return log(`${s.n} libera no nível ${s.lv}.`,'warn');if((P.cd[i]||0)>t)return;if(S.mp<s.m){SFX.no();return log('Mana insuficiente.','warn')}
  let tl=null,m=target;
- if(s.t=='heal'){const h=Math.round((30+ST.lv*2.4+ST.ml*3)*s.k*rnd(.9,1.15));S.hp=Math.min(ST.hp,S.hp+h);float(P.x,P.y,'+'+h,'#6dff7a');playFx(4,P.x,P.y,P.x,P.y,'terra');ring('e',[4,P.x,P.y,P.x,P.y,'terra',0]);
+ if(s.t=='heal'){const h=Math.round((30+ST.lv*2.4+ST.ml*3+(S.pt.i||0)*.6)*s.k*rnd(.9,1.15));S.hp=Math.min(ST.hp,S.hp+h);float(P.x,P.y,'+'+h,'#6dff7a');playFx(4,P.x,P.y,P.x,P.y,'terra');ring('e',[4,P.x,P.y,P.x,P.y,'terra',0]);
   if(S.voc==3)ring('e',[5,P.x,P.y,P.x,P.y,'terra',Math.round(h*.5)])}
  else if(s.t=='buff'){P.buff[s.b]=t+(s.b=='regen'?12000:10000);SFX.magic();fx.push({t,k:'ring',x:P.x,y:P.y});calc()}
  else{if(safe(P))return log('Você está na zona protegida.','warn');

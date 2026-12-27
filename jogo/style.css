@@ -89,3 +89,15 @@ b,h2,h3,.row b{font-weight:400}
 #title{background:none}#title h1{filter:drop-shadow(0 6px 0 #0008)}#title #accs .go{font-size:26px}
 @media(min-width:861px) and (min-aspect-ratio:21/20){#title{align-items:flex-start;padding-left:max(28px,4vw);justify-content:center}#title h1{font-size:clamp(64px,8.6vw,124px)}#title .box,#net,#bapp{width:min(440px,42vw)}.voc canvas{width:78px;height:69px;margin:-8px 0 -2px}.voc{font-size:18px}.opts{flex-wrap:wrap}.opts input{flex:1 1 150px}#net{text-align:left}}
 @media(max-width:860px),(max-aspect-ratio:21/20){#title h1+*{margin-top:0}#title{padding-top:max(2vh,10px)}#title h1{margin-bottom:max(30dvh,200px)}#title:has(#create:not([hidden])) h1{margin-bottom:max(14dvh,90px)}}
+
+/* barra de nível e menu grande embaixo da mochila */
+#lvb{height:26px;margin:0 0 4px}#lvb b{font-size:21px;line-height:24px}
+#ptn{color:#7de03a;margin-left:5px}#ptn:empty{display:none}
+#right #tr{position:static;display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:6px}#right #tr .btn{min-height:58px;font-size:23px;padding:4px}#right #tr #bshop{grid-column:1/-1;min-height:66px;font-size:25px;overflow-wrap:anywhere}#right #tr .l,#right #tr .m{display:none}
+.li .pts{display:flex;gap:4px}.li .pts .btn{min-width:48px;min-height:44px;padding:2px 8px}
+@media(min-width:761px){#left,#right,#bot{zoom:var(--hud,1)}.box{zoom:var(--hud,1)}#title .box{zoom:1}}
+@media(max-width:760px){#lvb{height:22px;margin-bottom:3px}#lvb b{font-size:18px;line-height:20px}#tr .btn{font-size:17px;min-height:42px}#tl{top:102px}#tl .bar:nth-child(3){display:none}}
+@media(min-width:761px){body:not(.pre) #right{display:flex;flex-direction:column;overflow:hidden}#right>.win{flex:none}#right>.win:has(#bag){flex:1 1 60px;min-height:84px;display:flex;flex-direction:column;margin-bottom:0}#right #bag{max-height:none;flex:0 1 auto;min-height:0;align-content:start}#right #tr{flex:none}
+#right #tr{grid-template-columns:repeat(6,1fr)}#right #tr .btn{grid-column:span 2;font-size:21px;min-height:52px}#right #tr #bst,#right #tr #bms{grid-column:span 3;font-size:24px;min-height:60px}
+@media(max-height:860px){#mini{height:92px}#right #tr{gap:3px;margin-top:3px}#right #tr .btn{min-height:34px;font-size:19px}#right #tr #bst,#right #tr #bms{min-height:38px;font-size:20px}#right #tr #bshop{min-height:40px;font-size:21px}}}
+#bag .slot{min-height:44px}#bag{grid-auto-rows:max-content}
