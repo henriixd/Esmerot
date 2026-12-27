@@ -177,12 +177,14 @@ function onPeers(ch){const seen=new Set();for(const q of ch.peers){if(q.sameTab)
   for(const r of ev('w'))if(r[1]==myPeer&&playing)invited(p,String(r[2]));
   for(const r of ev('b'))if(r[1]==myPeer&&playing)sold(p,num(r[2],0,1e9)|0,Math.floor(num(r[3],0,1e12)));
   for(const r of ev('t'))if(r[1]==myPeer&&playing)bought(p,num(r[2],0,1e9)|0,r[3]===1);
-  for(const r of ev('c')){const t=String(r[1]||'').slice(0,120);log(t,'say',`${p.n} [${p.l}]`);p.say={t:t.slice(0,60),s:now()}}
+  for(const r of ev('c')){const t=String(r[1]||'').slice(0,120);if(muted(p)||CHNO.test(t))continue;log(t,'say',`${p.n} [${p.l}]`);p.say={t:t.slice(0,60),s:now()}}
   p.sq=mx}
  for(const k in peers)if(!seen.has(k)){log(`${peers[k].n} saiu do jogo.`,'net');peers[k].dead=1;if(target==peers[k])target=null;delete peers[k]}dirty=1}
 async function net(){if(SV.on())return;try{const c=window.claude;room=c&&c.use?await c.use('room'):null}catch(e){room=null}if(!room){online=false;dirty=1;return}
  const off=()=>{online=false;peers={};room=null;dirty=1};room.onPeers(onPeers,off);room.onConnection(v=>{online=v;dirty=1},()=>{})}
-function chat(t){t=t.trim().slice(0,120);if(!t)return;log(t,'say',`${S.n} [${ST.lv}]`);P.say={t:t.slice(0,60),s:now()};ring('c',[t]);sendMe()}
+// chat aberto: nada de telefone nem link, e dá para silenciar qualquer jogador
+const CHNO=/https?:|www\.|\.(com|net|br|gg|io|me)\b|(\d[\s.()+-]*){8,}/i,muted=p=>(S?.mut||[]).includes(p.n.toLowerCase());
+function chat(t){t=t.trim().slice(0,120);if(!t)return;if(CHNO.test(t))return log('Por segurança, não dá para mandar telefone nem link no chat.','warn');log(t,'say',`${S.n} [${ST.lv}]`);P.say={t:t.slice(0,60),s:now()};ring('c',[t]);sendMe()}
 // ---------- mapa
 const seen=new Uint8Array(W*H),mm=document.createElement('canvas');mm.width=W;mm.height=H;const mc=mm.getContext('2d');
 const mcol=(x,y)=>{const p=I(x,y),o=O[p]&&OB[O[p]];return o&&o.c?o.c:MMC[G[p]]};

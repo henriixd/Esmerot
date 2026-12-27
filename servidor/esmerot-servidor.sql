@@ -1,9 +1,13 @@
 -- Servidor do Esmerot. Cole tudo no SQL Editor do projeto da organização ESMEROT e clique em Run.
--- Pode rodar mais de uma vez: não apaga contas nem troca o código de convite.
+-- Pode rodar mais de uma vez: não apaga contas.
 create schema if not exists extensions;
 create extension if not exists pgcrypto with schema extensions;
 
-create table if not exists public.esmerot_config(id int primary key default 1 check (id = 1), convite text not null, canal text not null);
+create table if not exists public.esmerot_config(id int primary key default 1 check (id = 1), canal text not null);
+-- aberto = false: ninguém cria conta nova, e quem já tem conta continua jogando
+alter table public.esmerot_config add column if not exists aberto boolean not null default true;
+alter table public.esmerot_config drop column if exists convite;
+drop function if exists public.es_criar(text, text, text, text, jsonb, bigint);
 create table if not exists public.esmerot_contas(
   id text primary key, nome text not null, chave text not null, sessao text, save jsonb not null, t bigint not null,
   falhas int not null default 0, trava timestamptz, criado timestamptz not null default now());
@@ -13,16 +17,17 @@ alter table public.esmerot_config enable row level security;
 alter table public.esmerot_contas enable row level security;
 revoke all on public.esmerot_config, public.esmerot_contas from public, anon, authenticated;
 
-insert into public.esmerot_config(id, convite, canal)
-values (1, upper(encode(extensions.gen_random_bytes(5), 'hex')), 'mundo-' || encode(extensions.gen_random_bytes(20), 'hex'))
+insert into public.esmerot_config(id, canal)
+values (1, 'mundo-' || encode(extensions.gen_random_bytes(20), 'hex'))
 on conflict (id) do nothing;
 
-create or replace function public.es_criar(p_id text, p_nome text, p_chave text, p_convite text, p_save jsonb, p_t bigint)
+create or replace function public.es_criar(p_id text, p_nome text, p_chave text, p_save jsonb, p_t bigint)
 returns jsonb language plpgsql security definer set search_path = '' as $$
 declare c public.esmerot_config; tk text := encode(extensions.gen_random_bytes(24), 'hex');
 begin
   select * into c from public.esmerot_config where id = 1;
-  if upper(regexp_replace(coalesce(p_convite, ''), '\s', '', 'g')) <> c.convite then perform pg_catalog.pg_sleep(0.5); return '{"erro":"convite"}'; end if;
+  if not c.aberto then return '{"erro":"fechado"}'; end if;
+  if (select count(*) from public.esmerot_contas where criado > now() - interval '1 hour') >= 40 then return '{"erro":"calma"}'; end if;
   if p_id is null or p_id !~ '^c([0-9a-f]{2}){2,64}$' or char_length(coalesce(p_nome, '')) not between 2 and 16
      or char_length(coalesce(p_chave, '')) not between 40 and 64 or p_save is null or pg_catalog.pg_column_size(p_save) > 60000 or p_t is null then return '{"erro":"dados"}'; end if;
   if (select count(*) from public.esmerot_contas) >= 300 then return '{"erro":"cheio"}'; end if;
@@ -66,8 +71,7 @@ begin
   return '{"ok":true}';
 end $$;
 
-revoke all on function public.es_criar(text, text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) from public;
-grant execute on function public.es_criar(text, text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) to anon, authenticated;
+revoke all on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) from public;
+grant execute on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) to anon, authenticated;
 
--- Este é o código de convite para dar aos amigos:
-select convite as "CODIGO DE CONVITE" from public.esmerot_config;
+select 'Servidor do Esmerot ligado!' as "PRONTO";
