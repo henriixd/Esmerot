@@ -144,7 +144,7 @@ new ResizeObserver(resize).observe($('#stage'));
 const hotr=window.claude?.hot;hotr?.snapshot?.(()=>{if(S&&playing&&ME){const s=pack();save();return{id:ME.id,s}}return{}});
 atlas.onload=()=>{window.APP_OK?.();resize();seenLoad();loadLocal();home();requestAnimationFrame(loop);appInit();
  const go=d=>{if(d&&d.id&&okS(d.s)&&!playing){hotD=d;if(ACC[d.id])ask(ACC[d.id])}};hotr?.ready?hotr.ready(go):go(hotr?.data);
- cloud().then(()=>{if(!playing&&!$('#accs').hidden)home()});pixInit();
+ cloud().then(()=>{if(!playing&&!$('#accs').hidden)home()});
  net().then(()=>{const n=$('#net');n.textContent=room?'Multiplayer ligado: quem abrir este jogo agora aparece no seu mundo.':window.APP?`Versão ${window.APP}. `+(SV.on()?'Todos os jogadores no mesmo servidor.':'Modo solo por enquanto.'):'Modo solo: entre com sua conta Claude para jogar com outras pessoas.'})};
 atlas.onerror=()=>$('#net').textContent='Não deu para carregar os sprites. Recarregue a página.';atlas.src=(window.ASSET||{})['atlas.png']||'atlas.png';
 }

@@ -88,6 +88,66 @@ end $$;
 revoke all on function public.es_codigo(text, text, text) from public;
 grant execute on function public.es_codigo(text, text, text) to anon, authenticated;
 
+-- ---------- loja: venda dos passes por Pix
+create table if not exists public.esmerot_loja(
+  id int primary key default 1 check (id = 1), aberta boolean not null default false,
+  chave_pix text, nome text, cidade text, contato text, limite_centavos int not null default 20000,
+  check (not aberta or (char_length(trim(coalesce(chave_pix, ''))) between 5 and 77 and char_length(trim(coalesce(nome, ''))) between 2 and 25 and char_length(trim(coalesce(cidade, ''))) between 2 and 15 and char_length(trim(coalesce(contato, ''))) between 5 and 80)));
+create table if not exists public.esmerot_itens(item text primary key, nome text not null, centavos int not null check (centavos > 0));
+create table if not exists public.esmerot_pedidos(
+  id text primary key, criado timestamptz not null default now(), jogador text not null, produto text not null, valor numeric(10,2) not null,
+  status text not null default 'aguardando' check (status in ('aguardando', 'pago', 'entregue', 'cancelado')), conta text not null, item text not null, centavos int not null);
+create index if not exists esmerot_pedidos_conta on public.esmerot_pedidos(conta, status);
+alter table public.esmerot_loja enable row level security;
+alter table public.esmerot_itens enable row level security;
+alter table public.esmerot_pedidos enable row level security;
+revoke all on public.esmerot_loja, public.esmerot_itens, public.esmerot_pedidos from public, anon, authenticated;
+insert into public.esmerot_loja(id) values (1) on conflict (id) do nothing;
+insert into public.esmerot_itens(item, nome, centavos) values ('xp2', 'Passe 2x XP', 1000), ('passe', 'Passe de Teleporte', 2000), ('bot', 'Passe Bot', 7000), ('xp10', 'Passe 10x XP', 18000) on conflict (item) do nothing;
+
+create or replace function public.es_dono(p_id text, p_token text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.esmerot_contas where id = p_id and sessao = encode(extensions.digest(coalesce(p_token, ''), 'sha256'), 'hex')) $$;
+
+create or replace function public.es_loja() returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_build_object('aberta', (select aberta from public.esmerot_loja where id = 1), 'itens', (select jsonb_object_agg(item, centavos) from public.esmerot_itens)) $$;
+
+create or replace function public.es_pedido(p_id text, p_token text, p_item text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+declare l public.esmerot_loja; i public.esmerot_itens; a text; k text;
+begin
+  if not public.es_dono(p_id, p_token) then return '{"erro":"sessao"}'; end if;
+  select * into l from public.esmerot_loja where id = 1;
+  if not l.aberta then return '{"erro":"fechada"}'; end if;
+  select * into i from public.esmerot_itens where item = p_item;
+  if not found then return '{"erro":"dados"}'; end if;
+  select nome into a from public.esmerot_contas where id = p_id for update;
+  if i.centavos + coalesce((select sum(centavos) from public.esmerot_pedidos where conta = p_id and status in ('pago', 'entregue') and criado > now() - interval '30 days'), 0) > l.limite_centavos then return '{"erro":"limite"}'; end if;
+  select id into k from public.esmerot_pedidos where conta = p_id and item = p_item and status = 'aguardando' and centavos = i.centavos order by criado desc limit 1;
+  if k is null then
+    if (select count(*) from public.esmerot_pedidos where conta = p_id and criado > now() - interval '1 day') >= 8 then return '{"erro":"muitos"}'; end if;
+    k := 'ESM' || upper(encode(extensions.gen_random_bytes(5), 'hex'));
+    insert into public.esmerot_pedidos(id, jogador, produto, valor, conta, item, centavos) values (k, a, i.nome, i.centavos / 100.0, p_id, p_item, i.centavos);
+  end if;
+  return jsonb_build_object('pedido', k, 'centavos', i.centavos, 'chave', trim(l.chave_pix), 'nome', trim(l.nome), 'cidade', trim(l.cidade), 'contato', trim(l.contato));
+end $$;
+
+create or replace function public.es_entregas(p_id text, p_token text)
+returns jsonb language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.es_dono(p_id, p_token) then return '{"erro":"sessao"}'; end if;
+  return coalesce((select jsonb_agg(jsonb_build_object('id', id, 'item', item)) from public.esmerot_pedidos where conta = p_id and status = 'pago'), '[]'::jsonb);
+end $$;
+
+create or replace function public.es_recebi(p_id text, p_token text, p_pedido text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.es_dono(p_id, p_token) then return '{"erro":"sessao"}'; end if;
+  update public.esmerot_pedidos set status = 'entregue' where id = p_pedido and conta = p_id and status = 'pago';
+  return '{"ok":true}';
+end $$;
+revoke all on function public.es_dono(text, text), public.es_loja(), public.es_pedido(text, text, text), public.es_entregas(text, text), public.es_recebi(text, text, text) from public, anon, authenticated;
+grant execute on function public.es_loja(), public.es_pedido(text, text, text), public.es_entregas(text, text), public.es_recebi(text, text, text) to anon, authenticated;
+
 revoke all on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) from public;
 grant execute on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) to anon, authenticated;
 
