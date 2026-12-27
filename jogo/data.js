@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=12;
+const VERSAO=13;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},

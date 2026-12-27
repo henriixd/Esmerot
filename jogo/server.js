@@ -1,7 +1,7 @@
 // Esmerot: servidor próprio (Supabase). Contas com senha e um mundo só para todos os jogadores.
 // url e key são públicas; sem elas o jogo funciona em modo solo. A senha nunca sai do aparelho: vai só uma chave derivada dela.
 'use strict';
-const SERVER=window.SERVER_TEST||{url:'',key:''};
+const SERVER=window.SERVER_TEST||{url:'https://jkznlbqcujcjswpncron.supabase.co',key:'sb_publishable_Urtzy0qF1M-K2E1nFEqWrg_ab465NHw'};
 const SV={
  on:()=>!!(window.APP&&SERVER.url&&SERVER.key),
  async call(fn,a){const c=new AbortController(),t=setTimeout(()=>c.abort(),9000);try{const r=await fetch(SERVER.url+'/rest/v1/rpc/'+fn,{method:'POST',signal:c.signal,headers:{'content-type':'application/json',apikey:SERVER.key},body:JSON.stringify(a)});if(!r.ok)return{erro:'rede'};return await r.json()||{erro:'rede'}}catch(e){return{erro:'rede'}}finally{clearTimeout(t)}},
