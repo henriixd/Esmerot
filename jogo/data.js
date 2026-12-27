@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=22;
+const VERSAO=23;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -146,7 +146,7 @@ const SKINS={
  monge:{n:'Monge Azul',p:35,k:'k_monge',r:1},ninja:{n:'Ninja da Noite',p:40,k:'k_ninja',h:'kh_ninja',l:'kl_ninja',c:'cl_black'},bobo:{n:'Bobo da Corte',p:45,k:'k_bobo',h:'kh_bobo'},pirata:{n:'Pirata do Mar Azul',p:50,k:'k_pirata',h:'kh_pirata'},
  real:{n:'Nobreza Real',p:80,k:'k_real',h:'kh_real',c:'cl_red',r:1},fant:{n:'Espírito da Neve',p:100,k:'k_fant',h:'kh_fant',c:'cl_white',r:1},gelo:{n:'Paladino de Gelo',p:150,k:'k_gelo',h:'kh_gelo',c:'cl_blue'},sol:{n:'Guardião Solar',p:220,k:'k_sol',h:'kh_sol',c:'cl_yellow'},roxo:{n:'Dracônico Sombrio',p:300,k:'k_roxo',h:'kh_roxo',c:'cl_magenta'},
  dragao:{n:'Imperador Dragão',voa:1,p:5000,k:'k_drag',h:'kh_drag',c:'kw_drag',b:{hp:60,dmg:60,arm:50,spd:25},aura:1},
- ouro:{n:'Armadura do Rei Sol',voa:1,p:1e9,k:'k_ouro',h:'kh_ouro',l:'kl_ouro',f:'kb_ouro',c:'kw_ouro',b:{hp:150,dmg:500,arm:150,spd:35},run:.45,as:2.5,size:1.25,gold:1}};
+ ouro:{n:'Armadura do Rei Sol',voa:1,p:1e9,k:'k_ouro',h:'kh_ouro',l:'kl_ouro',f:'kb_ouro',c:'kw_ouro',b:{hp:900,dmg:500,arm:150,spd:20},run:.9,as:2.5,size:1.25,gold:1}};
 const BREATH={n:'Sopro do Dragão',i:'breath',t:'wave',r:6,k:3.2,el:'fogo'};
 const GEMS=[[10,1000],[100,9000],[1000,80000]];
 const MAXLV=3000;
