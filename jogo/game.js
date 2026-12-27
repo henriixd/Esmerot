@@ -31,7 +31,7 @@ function calc(){const l=lvOf(S.xp),v=VOC[S.voc],s={lv:l,hp:150+v.hp*(l-1),mp:60+
  for(const k in S.eq){const it=S.eq[k];if(!it)continue;for(const a of['hp','mp','atk','def','arm','ml','crit','spd'])s[a]+=iv(it,a);if(it.r>=2)s.hp+=it.r*ITEMS[it.i].lv;if(k=='arma'){s.rng=ITEMS[it.i].rng||1;s.el=ITEMS[it.i].el||'fisico'}}
  const pt=S.pt||{};s.hp+=(pt.v||0)*5;s.mp+=(pt.i||0)*10;s.arm+=Math.round((pt.d||0)*.3);s.crit=Math.round((s.crit+Math.min(25,Math.sqrt(pt.a||0)*.9))*10)/10;s.spd+=Math.min(30,Math.sqrt(pt.a||0)*1.2);s.fo=(pt.f||0)*.35;s.in=(pt.i||0)*.45+(pt.f||0)*.2;
  const K=S.skin&&SKINS[S.skin]&&SKINS[S.skin].b;s.dmg=1;if(K){s.hp=Math.round(s.hp*(1+K.hp/100));s.arm=Math.round((s.arm+5)*(1+K.arm/100));s.spd+=K.spd;s.dmg=1+K.dmg/100}
- s.step=clamp(290-l*.8-s.spd*1.5,150,290)*(P.buff.spd>now()?.68:1);return ST=s}
+ s.step=clamp(290-l*.8-s.spd*1.5,150,290)*(P.buff.spd>now()?.68:1)*(K?SKINS[S.skin].run||1:1);s.as=K&&SKINS[S.skin].as||1;return ST=s}
 const bagCap=()=>BAGS[S.bl][0],count=i=>S.bag.reduce((n,b)=>n+(b.i==i?b.q||1:0),0);
 function price(k){const t=ITEMS[k];return t.p||Math.round(Math.pow(t.lv,1.75)*11+30)}
 const sellP=it=>Math.max(1,Math.round(price(it.i)*(ITEMS[it.i].st?.4:.28)*RAR[it.r||0].m**2*(1+(it.u||0)*.15)));
@@ -121,7 +121,7 @@ const manual=()=>held.size>0;
 function wdmg(){const l=ST.lv,sk=S.voc>1?ST.ml*1.6+8:S.sk.a[0];return(ST.atk*.85+sk*ST.atk*.032+l*.5+ST.fo)*rnd(.45,1)}
 const sdmg=k=>(ST.lv*1+(S.voc>1?ST.ml*2.2:S.sk.a[0]*1)+ST.atk*.9+ST.in)*k*rnd(.8,1.15);
 function autoAtk(){if(!target||S.hp<=0)return;const m=target;if(m.dead||m.reg!=regOf(P.x,P.y)||dist(P,m)>14){target=null;dirty=1;return}
- const t=now();if(t<P.atk||safe(P))return;const D=dist(P,m);if(D>ST.rng||(D>1&&!los(P.x,P.y,m.x,m.y)))return;P.atk=t+1000;const d=wdmg(),r=ST.rng>1;P.far=r;lungeAt(P,m);face(m);if(S.voc>1)P.castT=t-60;
+ const t=now();if(t<P.atk||safe(P))return;const D=dist(P,m);if(D>ST.rng||(D>1&&!los(P.x,P.y,m.x,m.y)))return;P.atk=t+1000/(ST.as||1);const d=wdmg(),r=ST.rng>1;P.far=r;lungeAt(P,m);face(m);if(S.voc>1)P.castT=t-60;
  if(r){playFx(1,P.x,P.y,m.x,m.y,ST.el);ring('e',[1,P.x,P.y,m.x,m.y,ST.el,0]);(S.voc>1?SFX.el(ST.el):SFX.arrow());setTimeout(()=>dmgMob(m,d,ST.el),60+D*45)}else{ring('e',[0,P.x,P.y,m.x,m.y,'fisico',0]);SFX.swing();setTimeout(()=>{playFx(0,P.x,P.y,m.x,m.y,'fisico');dmgMob(m,d,'fisico')},130)}
  if(S.voc>1)skill('m',4);else skill('a',1)}
 function face(m){const dx=m.x-P.x,dy=m.y-P.y;P.d=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0)}
@@ -150,7 +150,7 @@ function walk(){const t=now();if(S.hp<=0||t<P.t0+P.dur||t<(P.lock||0))return;let
  else if(path&&path.length){const n=path[0];if(occ(n[0],n[1])){path=null;return}path.shift();d=[n[0]-P.x,n[1]-P.y]}
  else if(target&&chase&&!target.dead){const D=dist(P,target),R=ST.rng>1?ST.rng-1:1;if(D>R||(D>1&&!los(P.x,P.y,target.x,target.y))){const p=bfs(P.x,P.y,target.x,target.y,12,R,(x,y)=>blockedT(x,y)||occ(x,y,target)||!!PORT[I(x,y)]);if(p&&p.length)d=[p[0][0]-P.x,p[0][1]-P.y]}}
  if(!d||(!d[0]&&!d[1]))return;const ok=(a,b)=>free(P.x+a,P.y+b);let[a,b]=d;if(Math.abs(a)>1||Math.abs(b)>1){path=null;return}if(!ok(a,b)){if(a&&b&&ok(a,0))b=0;else if(a&&b&&ok(0,b))a=0;else{P.d=a?(a>0?1:3):(b>0?2:0);if(held.size){const m=MB.find(m=>!m.dead&&m.x==P.x+a&&m.y==P.y+b);if(m&&!target)setTarget(m)}return}}
- P.d=a?(a>0?1:3):(b>0?2:0);if(a)P.flip=a>0;P.fx=P.x;P.fy=P.y;P.x+=a;P.y+=b;P.t0=t-Math.min(16,t-(P.t0+P.dur));P.dur=ST.step*(a&&b?1.35:1);SFX.step();reveal();
+ P.d=a?(a>0?1:3):(b>0?2:0);if(a)P.flip=a>0;if(S.skin=='ouro')puffs(P.x,P.y,3,['#fff2a8','#ffc21e'],.5,.8);P.fx=P.x;P.fy=P.y;P.x+=a;P.y+=b;P.t0=t-Math.min(16,t-(P.t0+P.dur));P.dur=ST.step*(a&&b?1.35:1);SFX.step();reveal();
  const po=PORT[I(P.x,P.y)];if(po){P.lock=t+P.dur+60;setTimeout(()=>{SFX.portal();tp(po.x,po.y)},P.dur)}}
 function goTo(x,y){if(regOf(x,y)!=regOf(P.x,P.y))return;const n=NPC.find(n=>n.x==x&&n.y==y);if(n){if(dist(n,P)<=3)return talk(n);path=bfs(P.x,P.y,x,y,22,2,(a,b)=>blockedT(a,b)||occ(a,b));P.talk=n;return}P.talk=null;path=bfs(P.x,P.y,x,y,22,0,(a,b)=>blockedT(a,b)||occ(a,b)||(!!PORT[I(a,b)]&&!(a==x&&b==y)));if(!path)path=bfs(P.x,P.y,x,y,22,2,(a,b)=>blockedT(a,b)||occ(a,b)||!!PORT[I(a,b)]);if(path){fx.push({t:now(),k:'mark',x,y})}}
 // ---------- multijogador
@@ -165,7 +165,7 @@ const num=(v,a,b,d=0)=>Number.isFinite(v)?clamp(v,a,b):d;
 function onPeers(ch){const seen=new Set();for(const q of ch.peers){if(q.sameTab){myPeer=q.peer;continue}if(q.kind!='viewer')continue;const d=q.presence;if(!d||d.v!==1)continue;seen.add(q.peer);let p=peers[q.peer];const x=num(d.x,0,W-1)|0,y=num(d.y,0,H-1)|0;
   if(!p){p=peers[q.peer]={peer:q.peer,ok:1,x,y,fx:x,fy:y,t0:0,dur:1,sq:0,raw:null};for(const k in rings)for(const r of Array.isArray(d[k])?d[k]:[])if(Array.isArray(r))p.sq=Math.max(p.sq,num(r[0],0,1e9));log(`${String(d.n||'Alguém').slice(0,16)} entrou no jogo.`,'net')}
   if(p.raw===d)continue;p.raw=d;p.n=String(d.n||'Alguém').slice(0,16);p.vo=num(d.vo,0,3)|0;p.l=num(d.l,1,MAXLV,1)|0;p.hp=num(d.hp,0,100);p.z=!!d.z;p.sex=d.sx?1:0;p.hair=num(d.hr,0,4)|0;p.o=(Array.isArray(d.o)?d.o:[]).slice(0,6).map(k=>typeof k=='string'&&Object.hasOwn(ITEMS,k)?k:'');p.d=num(d.d,0,3)|0;p.ro=okSkin(d.ro);p.isP=1;p.au=AURAS[d.au]?d.au:0;p.pt=typeof d.pt=='string'?d.pt.slice(0,12):'';p.pv=!!d.pv;p.dead=!(p.hp>0);p.sl=(Array.isArray(d.sl)?d.sl:[]).slice(0,6).filter(r=>Array.isArray(r)&&typeof r[1]=='string'&&Object.hasOwn(ITEMS,r[1])).map(r=>({id:num(r[0],0,1e9)|0,it:{i:r[1],q:ITEMS[r[1]].st?num(r[2],1,9999,1)|0:1,r:ITEMS[r[1]].s?num(r[3],0,3)|0:0,u:ITEMS[r[1]].s?num(r[4],0,10)|0:0},p:num(r[5],1,99999,1)|0}));
-  if(x!=p.x||y!=p.y){const far=Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>2;p.fx=far?x:p.x;p.fy=far?y:p.y;if(x!=p.x)p.flip=x>p.x;p.x=x;p.y=y;p.t0=now();p.dur=far?1:num(d.s,120,500,260)}p.reg=regOf(x,y);
+  if(x!=p.x||y!=p.y){const far=Math.max(Math.abs(x-p.x),Math.abs(y-p.y))>8,dq=Math.max(Math.abs(x-p.x),Math.abs(y-p.y));p.fx=far?x:p.x;p.fy=far?y:p.y;if(x!=p.x)p.flip=x>p.x;p.x=x;p.y=y;p.t0=now();p.dur=far?1:clamp(num(d.s,50,500,260)*dq,120,480)}p.reg=regOf(x,y);
   if(Array.isArray(d.m))for(const r of d.m.slice(0,60)){if(!Array.isArray(r))continue;const m=MB[r[0]];if(!m||m.own=='me'||ownerOf(m)!=p.peer)continue;const X=num(r[1],0,W-1)|0,Y=num(r[2],0,H-1)|0,h=num(r[3],0,MON[m.k].hp);if(!h){deadM(m);continue}if(m.dead){m.dead=0;m.x=m.fx=X;m.y=m.fy=Y}m.hp=h;if(X!=m.x||Y!=m.y){if(Math.max(Math.abs(X-m.x),Math.abs(Y-m.y))>3){m.x=m.fx=X;m.y=m.fy=Y}else moveM(m,X,Y)}}
   let mx=p.sq;const ev=k=>(Array.isArray(d[k])?d[k]:[]).filter(r=>{if(!Array.isArray(r)||!(r[0]>p.sq))return false;mx=Math.max(mx,num(r[0],0,1e9));return true});
   for(const r of ev('h')){const m=MB[r[1]],v=num(r[2],1,5e6);if(m&&!m.dead&&ownerOf(m)=='me'){m.by[p.peer]=1;m.hp-=v;m.flash=now();m.wake=1;float(m.x,m.y,Math.round(v),'#c9c2b2');if(m.hp<=0)killM(m)}}
