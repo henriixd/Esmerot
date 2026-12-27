@@ -10,7 +10,7 @@ function ob(k,o={}){if(!(k in OBI)){OBI[k]=OB.length;OB.push({k,b:1,...o})}retur
 const WALLC={w_gray4:'#9a9aa0',w_brown4:'#a4572c',w_slime4:'#3f6f4c',w_crypt6:'#5a5f6a',w_lair4:'#6d5a1a',w_orc5:'#5f4a14',w_volc4:'#a01212',w_stone4:'#8a8a92'};
 for(const k in WALLC)ob(k,{s:1,wall:+k.slice(-1),c:WALLC[k],k:k.slice(0,-1)});
 const TREEC='#0f4414';
-const G=new Uint8Array(W*H),O=new Uint8Array(W*H),PORT={},NPC=[],SPAWN=[],I=(x,y)=>y*W+x;
+const G=new Uint8Array(W*H),O=new Uint8Array(W*H),PORT={},NPC=[],TP=[],SPAWN=[],I=(x,y)=>y*W+x;
 const TOWN={x:47,y:49,w:27,h:23,cx:60,cy:62};
 const inTown=(x,y)=>x>=TOWN.x&&x<TOWN.x+TOWN.w&&y>=TOWN.y&&y<TOWN.y+TOWN.h;
 const regOf=(x,y)=>{for(let i=0;i<REG.length;i++){const r=REG[i];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return i}return-1};
@@ -44,7 +44,7 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
  const fire=ob('fire',{an:8,l:5}),col=ob('col1'),col4=ob('col4');
  for(const[x,y]of[[57,57],[63,57],[57,65],[63,65],[50,60-3+1],[71,58],[50,52],[66,52]])O[I(x,y)]=fire;
  O[I(58,52)]=ob('st_angel');O[I(62,52)]=ob('st_sword');O[I(58,69)]=ob('st_dragon');O[I(62,69)]=ob('st_hydra');
- NPC.push({x:53,y:53,s:'n_smith',n:'Ferreiro Tobias',t:'smith'},{x:69,y:53,s:'n_alch',n:'Alquimista Nira',t:'alch'},{x:55,y:61,s:'n_capt',n:'Capitã Bruna',t:'task'},{x:65,y:61,s:'n_mage',n:'Mago Eldrin',t:'tele'},{x:60,y:59,s:'n_heal',n:'Curandeira Lis',t:'heal'},{x:62,y:65-1,s:'n_merc',n:'Mercador Zaki',t:'merc'});
+ NPC.push({x:53,y:53,s:'n_smith',n:'Ferreiro Tobias',t:'smith'},{x:69,y:53,s:'n_alch',n:'Alquimista Nira',t:'alch'},{x:55,y:61,s:'n_capt',n:'Capitã Bruna',t:'task'},{x:65,y:61,s:'n_mage',n:'Teleportador Eldrin',t:'tele'},{x:60,y:59,s:'n_heal',n:'Curandeira Lis',t:'heal'},{x:62,y:65-1,s:'n_merc',n:'Mercador Zaki',t:'merc'});
  for(const p of NPC)O[I(p.x,p.y)]=ob('npc',{b:1,inv:1});
  // decoração
  const tg=['mang0','mang1','tree_green1','tree_green2','tree_green1','tree_green2'].map(k=>ob(k,{c:TREEC,tree:1})),ts=['tree_snow1','tree_snow2'].map(k=>ob(k,{c:'#cfe6f2',tree:1})),to=['tree_red1','tree_lightred1','tree_yellow1'].map(k=>ob(k,{c:'#c0611c',tree:1})),tm=['mang0','mang1','mang2'].map(k=>ob(k,{c:'#2c3a12',tree:1})),bu=[0,1,2].map(i=>ob('bush'+i,{b:0,c:'#2a7a2a'})),fl=['flower_red','flower_yellow','flower_blue'].map(k=>ob(k,{b:0,flat:1})),grave=ob('grave'),rock=ob('volcano',{c:'#555'});
@@ -78,10 +78,16 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
  {const f=REG[4].op.slice().sort((a,b)=>Math.hypot(b[0]-REG[4].in[0],b[1]-REG[4].in[1])-Math.hypot(a[0]-REG[4].in[0],a[1]-REG[4].in[1]));const q=f.find(p=>Math.hypot(p[0]-REG[4].far[0],p[1]-REG[4].far[1])>8)||f[3];link(q[0],q[1],'hellgate',REG[5],'portal0')}
  // masmorras profundas: a primeira abre no deserto, as outras no fundo da anterior
  link(60,106,'crypt',REG[6],'up');for(let i=6;i<9;i++){const r=REG[i],q=r.op.slice().sort((a,b)=>Math.hypot(b[0]-r.in[0],b[1]-r.in[1])-Math.hypot(a[0]-r.in[0],a[1]-r.in[1])).find(p=>Math.hypot(p[0]-r.far[0],p[1]-r.far[1])>9)||r.op[5];link(q[0],q[1],i==8?'portal0':'hellgate',REG[i+1],'up')}
+ // teleportadores: um em cada bioma e um na entrada de cada masmorra
+ const tele=(x,y,n)=>{for(let j=-1;j<3;j++)for(let i=-1;i<2;i++){const p=I(x+i,y+j);if(PORT[p])continue;if(!G[p]||GR[G[p]][2])G[p]=regOf(x,y)?REG[regOf(x,y)].g:2;O[p]=0}O[I(x,y)]=OBI.npc;NPC.push({x,y,s:'n_tele',n,t:'tele'});return{x,y:y+1}};
+ TP.push({id:'vila',n:'Vila',x:60,y:62,c:0,lv:1,i:'fount0'});
+ for(const[id,n,x,y,c,lv,i]of[['floresta','Floresta',63,40,500,5,'tree_green1'],['pantano','Pântano',20,57,3000,12,'mang1'],['orcs','Terra dos Orcs',88,62,8000,18,'w_orc0'],['deserto','Deserto',63,97,15000,20,'sand0'],['gelo','Terra Gelada',63,20,25000,30,'tree_snow1']])TP.push({id,n,...tele(x,y,'Teleportador: '+n),c,lv,i});
+ const C=[0,1000,40000,60000,250000,600000,2e6,1e7,5e7,2.5e8],IC=['','grate','crypt','lairdoor','down','hellgate','crypt','hellgate','ice0','portal0'];
+ for(let i=1;i<REG.length;i++){const r=REG[i],q=r.op.filter(p=>{const d=Math.hypot(p[0]-r.in[0],p[1]-r.in[1]);return d>2.9&&d<9&&!blockedT(p[0],p[1]+2)}).sort((a,b)=>Math.hypot(a[0]-r.in[0],a[1]-r.in[1])-Math.hypot(b[0]-r.in[0],b[1]-r.in[1]))[0]||r.op[8];TP.push({id:'m'+i,n:r.n,...tele(q[0],q[1],'Teleportador: '+r.n),c:C[i],lv:r.lv,i:IC[i]})}
  // acessível a pé
  var REACH=new Uint8Array(W*H);{const q=[[60,62]];REACH[I(60,62)]=1;for(let n=0;n<q.length;n++){const[x,y]=q[n],po=PORT[I(x,y)];if(po&&!REACH[I(po.x,po.y)]){REACH[I(po.x,po.y)]=1;q.push([po.x,po.y])}for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+e,b=y+f;if(!blockedT(a,b)&&!REACH[I(a,b)]){REACH[I(a,b)]=1;q.push([a,b])}}}}
  // criaturas
- const used=new Set(),sp=(k,x,y)=>{const p=I(x,y);if(used.has(p)||!REACH[p]||PORT[p]||inTown(x,y))return 0;used.add(p);SPAWN.push([k,x,y]);return 1};
+ const used=new Set(),sp=(k,x,y)=>{const p=I(x,y);if(used.has(p)||!REACH[p]||PORT[p]||inTown(x,y)||NPC.some(n=>Math.max(Math.abs(n.x-x),Math.abs(n.y-y))<5))return 0;used.add(p);SPAWN.push([k,x,y]);return 1};
  const near=(x,y)=>Math.hypot(x-60,y-60);
  for(let k=0,c=0;k<9000&&c<340;k++){const nr=c<110,x=nr?ri(26,94):ri(6,113),y=nr?ri(30,90):ri(6,113),g=G[I(x,y)],d=near(x,y);let m;
   if(d<15||nr&&d>37)continue;
