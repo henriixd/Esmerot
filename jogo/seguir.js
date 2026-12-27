@@ -3,6 +3,7 @@
 const SEG={on:false,t:0,id:'',falha:0},TOQUE=matchMedia('(pointer:coarse)').matches;
 // para onde ir: missão pronta, missão de caça, história ou treino
 function segAlvo(){const act=Object.keys(S.task).filter(i=>MISSI[i]),br=NPC.find(n=>n.t=='task');if(act.some(i=>S.task[i]>=MISSI[i].q))return{n:br.n,x:br.x,y:br.y,fim:'Missão pronta! Fale com a Capitã Bruna para receber o prêmio.',npc:br};
+ if(lvOf(S.xp)>=EVONV&&!S.evoN&&!RACAS[S.rc[0]].evo){const m=NPC.find(n=>n.t=='evo');return{n:m.n,x:m.x,y:m.y,fim:'Este é o Mestre Aurion. Ele cuida das evoluções.',npc:m}}
  const c=act.filter(i=>S.task[i]<MISSI[i].q).map(i=>MISSI[i].k);if(c.length)return{k:c,fim:'Chegamos! Aqui ficam os monstros da sua missão.'};
  const F=hFase(),h=hProx(),b=F==1?CHAVE:F==2?FINAL:h&&h[0];if(b&&F<3&&ST.lv>=MON[b].lv*.8)return{k:[b],fim:`Chegamos! ${MON[b].n} está logo ali. Prepare as poções!`};
  let top=null;for(const m of MB){const M=MON[m.k];if(!M.boss&&M.lv<=ST.lv*1.05+1&&(!top||M.lv>MON[top].lv))top=m.k}return{k:[top],fim:`Chegamos! Treine com ${MON[top].n} para ficar mais forte.`,tr:1}}
@@ -11,7 +12,7 @@ function caminho(a){const alvo=new Uint8Array(W*H);let tem=0;const mk=(x,y,r)=>{
  if(a.npc)mk(a.x,a.y,2);else for(const m of MB)if(a.k.includes(m.k)&&(!m.dead||MON[m.k].boss))mk(m.hx,m.hy,MON[m.k].boss?6:3);if(!tem)return null;
  const pr=new Int32Array(W*H).fill(-1),s=I(P.x,P.y),q=[s];pr[s]=-2;for(let n=0;n<q.length;n++){const c=q[n];if(alvo[c]&&n){const p=[];let k=c;while(pr[k]!=-2){p.push([k%W,k/W|0]);k=pr[k]}p.reverse();let u=[P.x,P.y],i=0;for(;i<p.length;i++){if(Math.max(Math.abs(p[i][0]-u[0]),Math.abs(p[i][1]-u[1]))>1)break;u=p[i]}return{p:p.slice(0,i),total:p.length}}
   if(alvo[c])return{p:[],total:0};const x=c%W,y=c/W|0,po=PORT[c];if(po&&n){const d=I(po.x,po.y);if(pr[d]==-1){pr[d]=c;q.push(d)}continue}
-  for(const[i,j]of[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){const u=x+i,v=y+j;if(u<0||v<0||u>=W||v>=H)continue;const d=I(u,v);if(pr[d]!=-1||blockedT(u,v)||(i&&j&&(blockedT(x+i,y)||blockedT(x,y+j))))continue;pr[d]=c;q.push(d)}}return null}
+  for(const[i,j]of[[0,-1],[1,0],[0,1],[-1,0],[1,-1],[1,1],[-1,1],[-1,-1]]){const u=x+i,v=y+j;if(u<0||v<0||u>=W||v>=H)continue;const d=I(u,v);if(pr[d]!=-1||!passa(u,v)||(i&&j&&(!passa(x+i,y)||!passa(x,y+j))))continue;pr[d]=c;q.push(d)}}return null}
 function seguir(on){if(!playing||S.hp<=0)return;if(on===undefined)on=!SEG.on;if(!on){if(SEG.on){SEG.on=false;path=null;log('Parou de seguir a missão.','warn')}return segBtn()}
  if(S.botOn)return log('Desligue o Bot primeiro para seguir a missão.','warn');if(P.voa)voar(false);const a=segAlvo();target=null;held.clear();P.talk=null;path=null;SEG.on=true;SEG.falha=0;SEG.t=0;log(a.npc?`Indo até ${a.n}.`:`Indo até ${a.k.map(k=>MON[k].n).slice(0,2).join(' ou ')}${a.k[0]&&MB.some(m=>m.k==a.k[0])?`, em ${REG[MB.find(m=>m.k==a.k[0]).reg].n}`:''}. Toque no direcional para parar.`,'good');segTick();segBtn()}
 function segTick(){if(!SEG.on)return;if(!playing||S.hp<=0||S.botOn||P.voa){SEG.on=false;return segBtn()}if(held.size){SEG.on=false;log('Você assumiu o controle.','warn');return segBtn()}target=null;

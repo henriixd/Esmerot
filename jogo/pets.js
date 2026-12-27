@@ -11,7 +11,7 @@ const petMata=m=>{if(S.pet)petPts(S.pet,MON[m.k].boss?25:1)};
 function petCod(n){const k=PIDX[Math.floor(n/1000)-1],l=n%1000;if(!k||l<1||l>PMAXN)return'';if(!S.pets.includes(k)){S.pets.push(k);S.petl[k]=0}if(S.pet!=k){S.pet=k;P.pp=null}if(nvPet(k)<l)petPts(k,ptsN(l)-(S.petl[k]||0));calc();sendMe();return`${PETS[k].n}, nível ${nvPet(k)}`}
 function usaPet(k){S.pet=S.pet==k?'':k;calc();S.hp=Math.min(S.hp,ST.hp);P.pp=null;dirty=1;sendMe();save();SFX.page?.()}
 function compraPet(k){const K=PETS[k];if(S.pets.includes(k)||!gemPay(K.p))return;S.pets.push(k);S.pet='';usaPet(k);big(K.n+'!','#8ff08a');SFX.rare();puffs(P.x,P.y,30,['#8ff08a','#fff'],1.6,1.4);log(`${K.n} agora é seu mascote! ${K.d}.`,'epic');save(true)}
-const petImg=k=>{const c=el('canvas'),R=mobL(k);c.width=UI.PW;c.height=UI.PH;c.getContext('2d').drawImage(pose(R.L,'',R.ty,'idle',0),0,0);return c};
+const petImg=k=>{const c=el('canvas'),R=mobL(k);c.width=UI.PW*DX;c.height=UI.PH*DX;c.getContext('2d').drawImage(pose(R.L,'',R.ty,'idle',0),0,0);return c};
 // anda para o quadrado que o dono acabou de deixar
 function petPos(o,k,nv){const t=now(),gap=escPet(k,nv)>1.2?2:1;let q=o.pp;if(!q||Math.max(Math.abs(q.x-o.x),Math.abs(q.y-o.y))>5+gap)q=o.pp={x:o.fx,y:o.fy,fx:o.fx,fy:o.fy,t0:t,dur:1,ot:o.t0,id:7,h:[]};q.voa=o.voa;q.vt=o.vt;if(o.lunge!=q.ol){q.ol=o.lunge;q.lunge=t;q.lx=o.lx;q.ly=o.ly;if(o==P&&k=='gdrag'&&nv>=50&&target&&!target.dead&&Math.random()<.5)playFx(1,q.x,q.y,target.x,target.y,'fogo')}
  if(q.ot!=o.t0){q.ot=o.t0;q.h.push([Math.round(o.fx),Math.round(o.fy)]);while(q.h.length>gap)q.h.shift();const[hx,hy]=q.h[0];if(hx!=q.x||hy!=q.y){const l=lerp(q);q.fx=l[0];q.fy=l[1];if(hx!=q.x)q.flip=hx>q.fx;q.x=hx;q.y=hy;q.t0=t;q.dur=Math.max(90,o.dur)}}

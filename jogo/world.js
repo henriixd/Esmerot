@@ -44,7 +44,7 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
  const fire=ob('fire',{an:8,l:5}),col=ob('col1'),col4=ob('col4');
  for(const[x,y]of[[57,57],[63,57],[57,65],[63,65],[50,60-3+1],[71,58],[50,52],[66,52]])O[I(x,y)]=fire;
  O[I(58,52)]=ob('st_angel');O[I(62,52)]=ob('st_sword');O[I(58,69)]=ob('st_dragon');O[I(62,69)]=ob('st_hydra');
- NPC.push({x:53,y:53,s:'n_smith',n:'Ferreiro Tobias',t:'smith'},{x:69,y:53,s:'n_alch',n:'Alquimista Nira',t:'alch'},{x:55,y:61,s:'n_capt',n:'Capitã Bruna',t:'task'},{x:65,y:61,s:'n_mage',n:'Teleportador Eldrin',t:'tele'},{x:60,y:59,s:'n_heal',n:'Curandeira Lis',t:'heal'},{x:62,y:65-1,s:'n_merc',n:'Mercador Zaki',t:'merc'});
+ NPC.push({x:53,y:53,s:'n_smith',n:'Ferreiro Tobias',t:'smith'},{x:69,y:53,s:'n_alch',n:'Alquimista Nira',t:'alch'},{x:55,y:61,s:'n_capt',n:'Capitã Bruna',t:'task'},{x:65,y:61,s:'n_mage',n:'Teleportador Eldrin',t:'tele'},{x:60,y:59,s:'n_heal',n:'Curandeira Lis',t:'heal'},{x:62,y:65-1,s:'n_merc',n:'Mercador Zaki',t:'merc'},{x:57,y:62+1,s:'n_evo',n:'Mestre Aurion',t:'evo'});
  for(const p of NPC)O[I(p.x,p.y)]=ob('npc',{b:1,inv:1});
  // decoração
  const tg=['mang0','mang1','tree_green1','tree_green2','tree_green1','tree_green2'].map(k=>ob(k,{c:TREEC,tree:1})),ts=['tree_snow1','tree_snow2'].map(k=>ob(k,{c:'#cfe6f2',tree:1})),to=['tree_red1','tree_lightred1','tree_yellow1'].map(k=>ob(k,{c:'#c0611c',tree:1})),tm=['mang0','mang1','mang2'].map(k=>ob(k,{c:'#2c3a12',tree:1})),bu=[0,1,2].map(i=>ob('bush'+i,{b:0,c:'#2a7a2a'})),fl=['flower_red','flower_yellow','flower_blue'].map(k=>ob(k,{b:0,flat:1})),grave=ob('grave'),rock=ob('volcano',{c:'#555'});
