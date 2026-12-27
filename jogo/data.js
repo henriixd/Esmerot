@@ -4,7 +4,7 @@ const VOC=[
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
  {n:'Mago',hp:7,mp:26,start:['st1','robe'],d:'Cajados e magias de fogo e raio.',sk:'Magia',show:['pants','bo1','b_rober','h_w3','x_st2']},
  {n:'Druida',hp:8,mp:24,start:['st1','robe'],d:'Gelo, veneno e a melhor cura.',sk:'Magia',show:['pants','bo4','b_robeb','h_w2','x_st4']}];
-const EL={fogo:['#ff8a2b','cloud_fire'],gelo:['#7fd0ff','cloud_cold'],terra:['#7de03a','cloud_poison'],energia:['#e08bff','bolt'],fisico:['#ff3b30','']};
+const EL={fogo:['#ff8a2b','cloud_fire'],gelo:['#7fd0ff','cloud_cold'],terra:['#7de03a','cloud_poison'],energia:['#e08bff','bolt'],fisico:['#ff3b30',''],sol:['#ffd23a','bolt']};
 // s = lugar no corpo; v = classes; d = camada no boneco
 const ITEMS={
  club:{n:'Porrete',s:'arma',i:'club',d:'x_club',atk:10,lv:1,v:[0]},
@@ -144,7 +144,8 @@ const MOVE={};for(const[t,l]of[['b','rat roach hog wolf spider bear frog redb ta
 const SKINS={
  monge:{n:'Monge Azul',p:35,k:'k_monge',r:1},ninja:{n:'Ninja da Noite',p:40,k:'k_ninja',h:'kh_ninja',l:'kl_ninja',c:'cl_black'},bobo:{n:'Bobo da Corte',p:45,k:'k_bobo',h:'kh_bobo'},pirata:{n:'Pirata do Mar Azul',p:50,k:'k_pirata',h:'kh_pirata'},
  real:{n:'Nobreza Real',p:80,k:'k_real',h:'kh_real',c:'cl_red',r:1},fant:{n:'Espírito da Neve',p:100,k:'k_fant',h:'kh_fant',c:'cl_white',r:1},gelo:{n:'Paladino de Gelo',p:150,k:'k_gelo',h:'kh_gelo',c:'cl_blue'},sol:{n:'Guardião Solar',p:220,k:'k_sol',h:'kh_sol',c:'cl_yellow'},roxo:{n:'Dracônico Sombrio',p:300,k:'k_roxo',h:'kh_roxo',c:'cl_magenta'},
- dragao:{n:'Imperador Dragão',p:5000,k:'k_drag',h:'kh_drag',c:'kw_drag',b:{hp:60,dmg:60,arm:50,spd:25},aura:1}};
+ dragao:{n:'Imperador Dragão',p:5000,k:'k_drag',h:'kh_drag',c:'kw_drag',b:{hp:60,dmg:60,arm:50,spd:25},aura:1},
+ ouro:{n:'Armadura do Rei Sol',p:25000,k:'k_ouro',h:'kh_ouro',l:'kl_ouro',f:'kb_ouro',c:'kw_ouro',b:{hp:120,dmg:120,arm:100,spd:35},size:1.25,gold:1}};
 const BREATH={n:'Sopro do Dragão',i:'breath',t:'wave',r:6,k:3.2,el:'fogo'};
 const GEMS=[[10,1000],[100,9000],[1000,80000]];
 const MAXLV=3000;
@@ -165,3 +166,6 @@ MISS.sort((a,b)=>a.lv-b.lv||a.r-b.r);const MISSI=Object.fromEntries(MISS.map(m=>
 const FEITOS=[];for(const[s,n,l]of[['lvl','Chegar ao nível $',[10,20,30,50,75,100,150,200,300,400,500,750,1000,1500,2000,2500,3000]],['kills','Derrotar $ criaturas',[50,200,500,1000,2500,5000,10000,25000]],['boss','Derrotar $ chefes',[1,5,20,50,100,300]],['ouro','Juntar $ de ouro em caçadas',[1e3,1e4,1e5,1e6,1e7,1e8]],['raro','Achar $ itens raros ou melhores',[5,25,100,300,1000]],['lend','Achar $ itens lendários',[1,5,20,50,150]],['forja','Melhorar $ itens na forja',[5,25,100,300]],['vis','Descobrir $ lugares',[2,4,6,8,10]]])l.forEach((q,i)=>FEITOS.push({id:s+'.'+i,s,n,q,g:Math.round(5*Math.pow(1.7,i))}));
 // ---------- status: 3 pontos por nível
 const PTS=[['f','Força','+0,35 de dano nos ataques','gsword'],['v','Vitalidade','+5 de vida','hp'],['i','Inteligência','+10 de mana e magias mais fortes','mp'],['a','Agilidade','Mais velocidade e crítico','boots4'],['d','Defesa','+0,3 de armadura','sh3']];
+const SOLPOW={n:'Explosão Solar',ic:'z_orb_of_destruction',i:'fstorm',t:'area',r:5,k:4.5,el:'sol',ult:1};
+// ---------- auras do nome: cores que se movem
+const AURAS={1:{n:'Ouro Real',c:['#fff6c0','#ffd23a','#ff9d00','#ffd23a']},2:{n:'Arco-íris',c:['#ff4b4b','#ffb02e','#ffff4d','#4dff6a','#4dc3ff','#b06bff']},3:{n:'Fogo',c:['#fff2a0','#ffb01f','#ff5a1f','#ff2a10']},4:{n:'Gelo',c:['#ffffff','#9fe8ff','#3fb0ff','#9fe8ff']},5:{n:'Sombria',c:['#e9b0ff','#b03cff','#6a14c8','#ff4bd8']},6:{n:'Esmeralda',c:['#e0ffd0','#4dff8a','#00c060','#4dff8a']}};
