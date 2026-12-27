@@ -35,11 +35,12 @@
 </div>
 <div id="title"><h1>Esmerot</h1>
  <div class="box stone" id="accs" hidden><button class="btn go" type="button" id="benter">Entrar na minha conta</button><button class="btn go alt" type="button" id="bnew">Criar conta nova</button><div id="alist"></div></div>
- <form class="box stone" id="login" hidden><p id="lw"></p><input class="well f" type="text" id="lu" maxlength="16" placeholder="Nome da conta" autocomplete="username" aria-label="Nome da conta"><input class="well f" id="lp" type="password" maxlength="60" placeholder="Senha" autocomplete="current-password" aria-label="Senha"><input class="well f" id="lp2" type="password" maxlength="60" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha"><p class="err" id="le" role="alert"></p><button class="btn go">Entrar</button><button class="btn" type="button" id="lbring">Trazer conta de outro aparelho</button><button class="btn" type="button" id="lback">Voltar</button></form>
+ <form class="box stone" id="login" hidden><p id="lw"></p><input class="well f" type="text" id="lu" maxlength="16" placeholder="Nome da conta" autocomplete="username" aria-label="Nome da conta"><input class="well f" id="lp" type="password" maxlength="60" placeholder="Senha" autocomplete="current-password" aria-label="Senha"><input class="well f" id="lp2" type="password" maxlength="60" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha"><input class="well f" type="text" id="linv" maxlength="20" placeholder="Código de convite" autocomplete="off" aria-label="Código de convite" hidden><p class="err" id="le" role="alert"></p><button class="btn go">Entrar</button><button class="btn" type="button" id="lbring">Trazer conta de outro aparelho</button><button class="btn" type="button" id="lback">Voltar</button></form>
  <form class="box stone" id="bring" hidden><p>No outro aparelho, entre na conta, toque em ? e em Levar para outro aparelho. Cole aqui o código que aparecer.</p><textarea class="well f" id="bt" aria-label="Código da conta" placeholder="Cole o código da conta"></textarea><p class="err" id="be" role="alert"></p><button class="btn go">Trazer conta</button><button class="btn" type="button" id="bback">Voltar</button></form>
  <form class="box stone" id="create"><div class="vocs" id="vocs"></div><p id="vd"></p>
   <div class="opts"><input id="nome" class="well" maxlength="16" placeholder="Nome do personagem" autocomplete="username" aria-label="Nome do personagem"><button class="btn" type="button" id="bsex">Corpo</button><button class="btn" type="button" id="bhair">Cabelo</button></div>
   <div class="opts"><input id="pw" class="well" type="password" maxlength="60" placeholder="Crie uma senha" autocomplete="new-password" aria-label="Crie uma senha"><input id="pw2" class="well" type="password" maxlength="60" placeholder="Repita a senha" autocomplete="new-password" aria-label="Repita a senha"></div>
+  <input class="well f" type="text" id="inv" maxlength="20" placeholder="Código de convite" autocomplete="off" aria-label="Código de convite" hidden>
   <p class="err" id="ce" role="alert"></p><button class="btn go" id="bplay">Criar conta e entrar</button><button class="btn" type="button" id="cback">Voltar</button></form>
  <button class="btn" id="bapp">Instalar o aplicativo</button>
  <p id="net">Conectando...</p></div>
@@ -51,6 +52,7 @@
 <script src="game.js"></script>
 <script src="accounts.js"></script>
 <script src="qr.js"></script>
+<script src="server.js"></script>
 <script src="loja.js"></script>
 <script src="pix.js"></script>
 <script src="ui.js"></script>

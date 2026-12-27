@@ -14,7 +14,7 @@ const putLocal=()=>{try{localStorage.setItem('esmerot.acc.v2',JSON.stringify(ACC
 const pack=()=>{S.x=P.x;S.y=P.y;S.t=Date.now();return S};
 // grava uma vez por vez, sempre com o estado mais novo
 function save(force){if(!S||!playing||!ME)return Promise.resolve();try{localStorage.setItem('esmerot.map',seenStr())}catch(e){}if(busy){again=true;return busy}
- const me=ME;busy=(async()=>{const a=await lock(me,pack());ACC[me.id]=a;const ok=putLocal();if(db&&uid&&(Date.now()-lastDb>45000||(force&&Date.now()-lastDb>6000))){lastDb=Date.now();await db.doc('data/users/'+uid+'/'+me.id).set(a).catch(()=>{})}return ok})().catch(()=>false).finally(()=>{busy=null;if(again){again=false;save()}});return busy}
+ const me=ME;busy=(async()=>{const a=await lock(me,pack());ACC[me.id]=a;const ok=putLocal();svSave(force);if(db&&uid&&(Date.now()-lastDb>45000||(force&&Date.now()-lastDb>6000))){lastDb=Date.now();await db.doc('data/users/'+uid+'/'+me.id).set(a).catch(()=>{})}return ok})().catch(()=>false).finally(()=>{busy=null;if(again){again=false;save()}});return busy}
 function loadLocal(){try{const j=JSON.parse(localStorage.getItem('esmerot.acc.v2')||'{}');for(const k in j)if(okA(j[k])&&accId(j[k].n)==k)ACC[k]=j[k]}catch(e){}}
 // personagem criado antes de existir senha
 const legacy=()=>{try{const s=JSON.parse(localStorage.getItem('esmerot.save.v1'));return okS(s)?s:null}catch(e){return null}};

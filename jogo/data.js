@@ -137,7 +137,7 @@ const SP=[
  [{n:'Cura Leve',i:'heal',t:'heal',lv:1,m:20,cd:1000,k:1},{n:'Bola de Fogo',i:'fball',t:'strike',lv:1,m:16,cd:1800,k:1.7,r:6,el:'fogo'},{n:'Onda de Fogo',i:'fwave',t:'wave',lv:8,m:45,cd:4000,k:1.6,r:4,el:'fogo'},{n:'Escudo de Mana',i:'shield',t:'buff',b:'mana',lv:14,m:50,cd:20000},{n:'Inferno',i:'fstorm',t:'area',lv:28,m:180,cd:8000,k:2.7,r:4,el:'fogo'}],
  [{n:'Cura Maior',i:'heal',t:'heal',lv:1,m:22,cd:1000,k:1.6},{n:'Lança de Gelo',i:'ice',t:'strike',lv:1,m:16,cd:1800,k:1.6,r:6,el:'gelo'},{n:'Onda Gélida',i:'iwave',t:'wave',lv:8,m:45,cd:4000,k:1.5,r:4,el:'gelo'},{n:'Regeneração',i:'regen',t:'buff',b:'regen',lv:14,m:50,cd:18000},{n:'Nevasca',i:'istorm',t:'area',lv:28,m:170,cd:8000,k:2.5,r:4,el:'gelo'}]];
 const STAFF={fogo:{n:'Chuva de Fogo',i:'fstorm',t:'tarea',r:2,k:1.5},gelo:{n:'Explosão de Gelo',i:'istorm',t:'area',r:2,k:1.6},energia:{n:'Relâmpago',i:'bolt',t:'wave',r:5,k:1.4},terra:{n:'Nuvem Venenosa',i:'poison',t:'tarea',r:2,k:1.45}};
-const TASKS=[['rat',10,1],['wolf',12,5],['goblin',15,7],['skel',18,9],['bear',18,10],['orc',22,10],['mocc',22,12],['scor',25,14],['ghoul',28,16],['redb',28,16],['orck',30,23],['pbear',30,21],['tara',32,24],['naga',35,26],['ibeast',40,30],['vamp',40,29],['anub',40,32],['wspi',45,32],['orcb',2,26],['fgiant',45,43],['orbs',2,40],['lichb',2,44],['drag',50,46],['hydra',50,50],['gdrag',50,60],['idrag',50,62],['sdrag',2,70],['demon',60,74],['fiend',3,88]];
+
 // jeito de se mexer: h pessoa, b bicho de quatro patas, s rastejante, f voador, r de manto
 const MOVE={};for(const[t,l]of[['b','rat roach hog wolf spider bear frog redb tara wspi orbs scor escor sphinx pbear ibeast idrag drag gdrag sdrag hydra hhound'],['s','worm adder mocc naga'],['f','bat ghost'],['r','orcm orcb vamp lich lichb']])for(const k of l.split(' '))MOVE[k]=t;
 // roupas da loja: k corpo, h cabeça, l calça, c capa ou asas; b: bônus em % (vida, dano, defesa, velocidade)
@@ -147,3 +147,19 @@ const SKINS={
  dragao:{n:'Imperador Dragão',p:5000,k:'k_drag',h:'kh_drag',c:'kw_drag',b:{hp:60,dmg:60,arm:50,spd:25},aura:1}};
 const BREATH={n:'Sopro do Dragão',i:'breath',t:'wave',r:6,k:3.2,el:'fogo'};
 const GEMS=[[10,1000],[100,9000],[1000,80000]];
+const MAXLV=3000;
+// ---------- masmorras do nível 100 ao 3000: monstros e itens criados a partir dos que já existem
+const TIER=[{n:'Ancestral',lv:110,c:'#4fd0ff'},{n:'Abissal',lv:340,c:'#b03cff'},{n:'Celestial',lv:900,c:'#ffe066'},{n:'Primordial',lv:1850,c:'#ff3355'}];
+const DEEP=[[['anub',120,1],['wspi',145,.9],['sphinx',175,1.1],['gdrag',215,1.2],['lich',250,.9],['orbs',280,1,'Rainha Ancestral']],
+ [['rdev',360,1],['hhound',430,.9],['hydra',510,1.2],['demon',620,1.2],['vamp',700,.9],['fiend',820,1,'Senhor do Abismo']],
+ [['ibeast',950,1],['fgiant',1100,1.1],['ghost',1250,.8],['idrag',1400,1.2],['sphinx',1550,1.1],['sdrag',1750,1,'Tempestade Celestial']],
+ [['orck',1900,1],['firg',2100,1.1],['gdrag',2300,1.2],['demon',2550,1.2],['lich',2750,.9],['fiend',2950,1.2,'Deus Dragão Primordial']]];
+DEEP.forEach((l,t)=>l.forEach(([k,lv,w,boss])=>{const b=MON[k],f=lv/75,dm=Math.round(2.4*lv*w*(boss?1.35:1)),id=k+'_'+(t+1);
+ MON[id]={n:boss||`${b.n} ${TIER[t].n}`,sp_:boss&&t==3?'gdrag':k,hp:Math.round(42*lv*Math.pow(f,.15)*w*(boss?9:1)),xp:Math.round(4200*Math.pow(f,1.3)*w*(boss?9:1)),dm,sp:Math.max(300,b.sp-30),g:Math.round(lv*5*(boss?12:1)),lv,tc:TIER[t].c,t:t+1};if(b.r)MON[id].r=[b.r[0],Math.round(dm*.95),b.r[2]];if(b.fly)MON[id].fly=1;if(boss)MON[id].boss=1;MOVE[id]=MOVE[MON[id].sp_]}));
+{const base=['tsword3','arb3','st7','st8','ls3','bk3','he4','hat3','gdrag','robep','l4','boots4','tour','am4'];
+ TIER.forEach((T,t)=>base.forEach((k,j)=>{const b=ITEMS[k],lv=T.lv+j*Math.round(T.lv*.03),m=lv/75*1.05,o={...b,n:`${b.n} ${T.n}`,lv,tc:T.c};for(const a of['atk','def','arm','hp','mp'])if(b[a])o[a]=Math.round(b[a]*m);if(b.ml)o.ml=Math.round(b.ml*Math.pow(m,.55)*1.6);if(b.crit)o.crit=b.crit+(t+1)*3;ITEMS[k+'_'+(t+1)]=o}))}
+// ---------- missões: cada criatura tem uma sequência de caçadas; os feitos contam sozinhos
+const ROMA=['I','II','III','IV','V'],MISS=[];
+for(const k in MON){const m=MON[k],q0=m.boss?1:Math.max(10,Math.min(40,Math.round(10+m.lv*.35)));(m.boss?[1,3,8]:[1,2,4,8,15]).forEach((x,r)=>MISS.push({id:k+'.'+r,k,q:q0*x,r,lv:m.lv,last:r==(m.boss?2:4)}))}
+MISS.sort((a,b)=>a.lv-b.lv||a.r-b.r);const MISSI=Object.fromEntries(MISS.map(m=>[m.id,m]));
+const FEITOS=[];for(const[s,n,l]of[['lvl','Chegar ao nível $',[10,20,30,50,75,100,150,200,300,400,500,750,1000,1500,2000,2500,3000]],['kills','Derrotar $ criaturas',[50,200,500,1000,2500,5000,10000,25000]],['boss','Derrotar $ chefes',[1,5,20,50,100,300]],['ouro','Juntar $ de ouro em caçadas',[1e3,1e4,1e5,1e6,1e7,1e8]],['raro','Achar $ itens raros ou melhores',[5,25,100,300,1000]],['lend','Achar $ itens lendários',[1,5,20,50,150]],['forja','Melhorar $ itens na forja',[5,25,100,300]],['vis','Descobrir $ lugares',[2,4,6,8,10]]])l.forEach((q,i)=>FEITOS.push({id:s+'.'+i,s,n,q,g:Math.round(5*Math.pow(1.7,i))}));

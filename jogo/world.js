@@ -1,13 +1,13 @@
 // Esmerot: gera o mundo. É sempre igual para todos os jogadores (mesma semente).
-const W=200,H=124,T=32;
+const W=200,H=214,T=32;
 function rngOf(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-const REG=[{n:'Esmerot',x:0,y:0,w:120,h:120},{n:'Esgoto',x:124,y:2,w:34,h:32,g:9,w_:'w_slime4',m:['rat','rat','roach','bat','worm'],q:30,lv:1},{n:'Cripta de Mortgar',x:162,y:2,w:36,h:36,g:12,w_:'w_crypt6',m:['skel','ghoul','ghost','vamp','lich'],b:'lichb',q:34,lv:16},{n:'Ninho da Viúva',x:124,y:40,w:34,h:36,g:10,w_:'w_lair4',m:['spider','redb','tara','tara','wspi'],b:'orbs',q:34,lv:16},{n:'Covil dos Dragões',x:162,y:42,w:36,h:36,g:9,w_:'w_orc5',m:['drag','drag','firg','gdrag'],b:'sdrag',q:24,lv:45},{n:'Inferno',x:124,y:82,w:74,h:40,g:11,w_:'w_volc4',m:['hhound','rdev','demon','rdev'],b:'fiend',q:34,lv:55}];
+const REG=[{n:'Esmerot',x:0,y:0,w:120,h:120},{n:'Esgoto',x:124,y:2,w:34,h:32,g:9,w_:'w_slime4',m:['rat','rat','roach','bat','worm'],q:30,lv:1},{n:'Cripta de Mortgar',x:162,y:2,w:36,h:36,g:12,w_:'w_crypt6',m:['skel','ghoul','ghost','vamp','lich'],b:'lichb',q:34,lv:16},{n:'Ninho da Viúva',x:124,y:40,w:34,h:36,g:10,w_:'w_lair4',m:['spider','redb','tara','tara','wspi'],b:'orbs',q:34,lv:16},{n:'Covil dos Dragões',x:162,y:42,w:36,h:36,g:9,w_:'w_orc5',m:['drag','drag','firg','gdrag'],b:'sdrag',q:24,lv:45},{n:'Inferno',x:124,y:82,w:74,h:40,g:11,w_:'w_volc4',m:['hhound','rdev','demon','rdev'],b:'fiend',q:34,lv:55},{n:'Ruínas Ancestrais',x:2,y:126,w:60,h:40,g:8,w_:'w_stone4',m:DEEP[0].slice(0,5).map(a=>a[0]+'_1'),b:DEEP[0][5][0]+'_1',q:44,lv:110},{n:'Abismo',x:70,y:126,w:60,h:40,g:12,w_:'w_volc4',m:DEEP[1].slice(0,5).map(a=>a[0]+'_2'),b:DEEP[1][5][0]+'_2',q:46,lv:340},{n:'Céu Partido',x:138,y:126,w:60,h:40,g:5,w_:'w_gray4',m:DEEP[2].slice(0,5).map(a=>a[0]+'_3'),b:DEEP[2][5][0]+'_3',q:46,lv:900},{n:'Trono Primordial',x:2,y:170,w:90,h:42,g:11,w_:'w_crypt6',m:DEEP[3].slice(0,5).map(a=>a[0]+'_4'),b:DEEP[3][5][0]+'_4',q:60,lv:1850}];
 // chão: sprites, quantidade, bloqueia
 const GR=[null,['grass',3],['ge_full',0],['sand',8],['swamp',4],['ice',4],['water',6,1],['cobble',7],['lime',6],['pebble',6],['lair',6],['volc',6],['rect',4],['lava',0,1],['deep',6,1]];
 const MMC=['#000','#1f6b22','#b58a3c','#c9a457','#6b3f16','#4d86a8','#2fa8b8','#6b6b70','#d8bd82','#4a3520','#24421a','#5c1414','#3b3b40','#ff6a00','#1c3f9c'];
 const OB=[null];const OBI={};
 function ob(k,o={}){if(!(k in OBI)){OBI[k]=OB.length;OB.push({k,b:1,...o})}return OBI[k]}
-const WALLC={w_gray4:'#9a9aa0',w_brown4:'#a4572c',w_slime4:'#3f6f4c',w_crypt6:'#5a5f6a',w_lair4:'#6d5a1a',w_orc5:'#5f4a14',w_volc4:'#a01212'};
+const WALLC={w_gray4:'#9a9aa0',w_brown4:'#a4572c',w_slime4:'#3f6f4c',w_crypt6:'#5a5f6a',w_lair4:'#6d5a1a',w_orc5:'#5f4a14',w_volc4:'#a01212',w_stone4:'#8a8a92'};
 for(const k in WALLC)ob(k,{s:1,wall:+k.slice(-1),c:WALLC[k],k:k.slice(0,-1)});
 const TREEC='#0f4414';
 const G=new Uint8Array(W*H),O=new Uint8Array(W*H),PORT={},NPC=[],SPAWN=[],I=(x,y)=>y*W+x;
@@ -70,12 +70,14 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
   // entrada no canto mais baixo à esquerda; chefe no ponto mais longe
   const open=([x,y])=>{for(let j=-1;j<2;j++)for(let q=-1;q<2;q++)if(blockedT(x+q,y+j))return 0;return 1};
   const op=free.filter(open);r.free=free;r.op=op;op.sort((p,q)=>(p[0]-p[1])-(q[0]-q[1]));r.in=op[0];r.far=op.reduce((m,p)=>Math.hypot(p[0]-r.in[0],p[1]-r.in[1])>Math.hypot(m[0]-r.in[0],m[1]-r.in[1])?p:m,op[0]);
-  const lava=i==4||i==5?13:i==1?6:0;if(lava)for(let k=0;k<(i==5?26:9);k++){const[x,y]=pick(op);if(Math.hypot(x-r.in[0],y-r.in[1])>5&&Math.hypot(x-r.far[0],y-r.far[1])>4&&open([x,y]))G[I(x,y)]=lava}
+  const lava=i==4||i==5||i==7||i==9?13:i==1||i==8?6:0;if(lava)for(let k=0;k<(i==5?26:9);k++){const[x,y]=pick(op);if(Math.hypot(x-r.in[0],y-r.in[1])>5&&Math.hypot(x-r.far[0],y-r.far[1])>4&&open([x,y]))G[I(x,y)]=lava}
   for(let k=0;k<(i==5?20:10);k++){const[x,y]=pick(op);if(Math.hypot(x-r.in[0],y-r.in[1])>2&&open([x,y])&&G[I(x,y)]==r.g&&!(x==r.far[0]&&y==r.far[1]))O[I(x,y)]=k%3==0?fire:i==2?pick([grave,ob('sarc')]):i==5?pick([ob('st_imp'),ob('st_wraith')]):pick([col4,ob('col6')])}
  }
  const link=(x,y,s1,r,s2,n)=>{const[ix,iy]=r.in;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){O[I(x+i,y+j)]=0;if(GR[G[I(x+i,y+j)]][2])G[I(x+i,y+j)]=2}O[I(x,y)]=ob(s1,{b:0,c:'#ff40ff',l:2});O[I(ix,iy)]=ob(s2,{b:0,c:'#ff40ff',l:3});PORT[I(x,y)]={x:ix,y:iy+1,r};PORT[I(ix,iy)]={x,y:y+1};r.gate=[x,y+1];for(const[a,b]of[[ix,iy+1],[x,y+1]])if(blockedT(a,b)){O[I(a,b)]=0}};
  link(57,67,'grate',REG[1],'up');link(...ENT.cripta,'crypt',REG[2],'up');link(...ENT.aranha,'lairdoor',REG[3],'up');link(...ENT.dragao,'down',REG[4],'up');
  {const f=REG[4].op.slice().sort((a,b)=>Math.hypot(b[0]-REG[4].in[0],b[1]-REG[4].in[1])-Math.hypot(a[0]-REG[4].in[0],a[1]-REG[4].in[1]));const q=f.find(p=>Math.hypot(p[0]-REG[4].far[0],p[1]-REG[4].far[1])>8)||f[3];link(q[0],q[1],'hellgate',REG[5],'portal0')}
+ // masmorras profundas: a primeira abre no deserto, as outras no fundo da anterior
+ link(60,106,'crypt',REG[6],'up');for(let i=6;i<9;i++){const r=REG[i],q=r.op.slice().sort((a,b)=>Math.hypot(b[0]-r.in[0],b[1]-r.in[1])-Math.hypot(a[0]-r.in[0],a[1]-r.in[1])).find(p=>Math.hypot(p[0]-r.far[0],p[1]-r.far[1])>9)||r.op[5];link(q[0],q[1],i==8?'portal0':'hellgate',REG[i+1],'up')}
  // acessível a pé
  var REACH=new Uint8Array(W*H);{const q=[[60,62]];REACH[I(60,62)]=1;for(let n=0;n<q.length;n++){const[x,y]=q[n],po=PORT[I(x,y)];if(po&&!REACH[I(po.x,po.y)]){REACH[I(po.x,po.y)]=1;q.push([po.x,po.y])}for(const[e,f]of[[1,0],[-1,0],[0,1],[0,-1]]){const a=x+e,b=y+f;if(!blockedT(a,b)&&!REACH[I(a,b)]){REACH[I(a,b)]=1;q.push([a,b])}}}}
  // criaturas
