@@ -71,6 +71,23 @@ begin
   return '{"ok":true}';
 end $$;
 
+-- códigos de quem usar primeiro: cada um só vale para a primeira conta que resgatar
+create table if not exists public.esmerot_codigos(codigo text primary key, conta text not null, usado timestamptz not null default now());
+alter table public.esmerot_codigos enable row level security;
+revoke all on public.esmerot_codigos from public, anon, authenticated;
+create or replace function public.es_codigo(p_id text, p_token text, p_codigo text)
+returns jsonb language plpgsql security definer set search_path = '' as $$
+begin
+  perform 1 from public.esmerot_contas where id = p_id and sessao = encode(extensions.digest(coalesce(p_token, ''), 'sha256'), 'hex');
+  if not found then return '{"erro":"sessao"}'; end if;
+  if coalesce(p_codigo, '') !~ '^[A-Za-z0-9+/]{8}$' or (select count(*) from public.esmerot_codigos where conta = p_id) >= 1000 then return '{"erro":"dados"}'; end if;
+  insert into public.esmerot_codigos(codigo, conta) values (p_codigo, p_id) on conflict (codigo) do nothing;
+  if not found and not exists (select 1 from public.esmerot_codigos where codigo = p_codigo and conta = p_id) then return '{"erro":"usado"}'; end if;
+  return '{"ok":true}';
+end $$;
+revoke all on function public.es_codigo(text, text, text) from public;
+grant execute on function public.es_codigo(text, text, text) to anon, authenticated;
+
 revoke all on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) from public;
 grant execute on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) to anon, authenticated;
 
