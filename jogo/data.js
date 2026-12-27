@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=18;
+const VERSAO=19;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -170,3 +170,5 @@ const PTS=[['f','Força','+0,35 de dano nos ataques','gsword'],['v','Vitalidade'
 const SOLPOW={n:'Explosão Solar',ic:'z_orb_of_destruction',i:'fstorm',t:'area',r:5,k:4.5,el:'sol',ult:1};
 // ---------- auras do nome: cores que se movem
 const AURAS={1:{n:'Ouro Real',c:['#fff6c0','#ffd23a','#ff9d00','#ffd23a']},2:{n:'Arco-íris',c:['#ff4b4b','#ffb02e','#ffff4d','#4dff6a','#4dc3ff','#b06bff']},3:{n:'Fogo',c:['#fff2a0','#ffb01f','#ff5a1f','#ff2a10']},4:{n:'Gelo',c:['#ffffff','#9fe8ff','#3fb0ff','#9fe8ff']},5:{n:'Sombria',c:['#e9b0ff','#b03cff','#6a14c8','#ff4bd8']},6:{n:'Esmeralda',c:['#e0ffd0','#4dff8a','#00c060','#4dff8a']}};
+// chefe do mundo
+MON.mundo={n:'Colosso do Eclipse',sp_:'fgiant',hp:24000,xp:0,dm:10,sp:620,g:0,lv:500,boss:1,tc:'#7a5aff',r:['energia',10,7],esc:3};MOVE.mundo=MOVE.fgiant;

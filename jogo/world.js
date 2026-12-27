@@ -100,4 +100,7 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
  for(const[x,y]of[[96,52],[100,70],[90,78]])for(let k=0;k<7;k++)sp(pick(['orcw','orck','orcm','orck']),x+ri(-3,3),y+ri(-2,2));
  sp('orcb',100,72);
  for(let i=1;i<REG.length;i++){const r=REG[i];let c=0;for(let k=0;k<900&&c<r.q;k++){const[x,y]=pick(r.free),d=Math.hypot(x-r.in[0],y-r.in[1])/Math.hypot(r.far[0]-r.in[0],r.far[1]-r.in[1]);if(d<.14)continue;const n=r.m.length;if(sp(r.m[Math.max(0,Math.min(n-1,Math.floor(d*n*(.55+R()*.6))))],x,y))c++}if(r.b)sp(r.b,...r.far)}
+ // chefe que não coube no lugar dele: fica no espaço livre mais perto
+ for(const r of REG)if(r.b&&!SPAWN.some(s=>s[0]==r.b))for(const[x,y]of r.free.slice().sort((a,b)=>Math.hypot(a[0]-r.far[0],a[1]-r.far[1])-Math.hypot(b[0]-r.far[0],b[1]-r.far[1])))if(sp(r.b,x,y))break;
+ SPAWN.push(['mundo',44,98])
 }

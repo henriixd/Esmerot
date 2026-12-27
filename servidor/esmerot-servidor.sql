@@ -148,6 +148,16 @@ end $$;
 revoke all on function public.es_dono(text, text), public.es_loja(), public.es_pedido(text, text, text), public.es_entregas(text, text), public.es_recebi(text, text, text) from public, anon, authenticated;
 grant execute on function public.es_loja(), public.es_pedido(text, text, text), public.es_entregas(text, text), public.es_recebi(text, text, text) to anon, authenticated;
 
+-- ---------- ranking: só nome, experiência e vitórias
+create or replace function public.es_ranking() returns jsonb language sql stable security definer set search_path = '' as $$
+  with c as (select nome, case when jsonb_typeof(save->'xp') = 'number' then (save->>'xp')::numeric else 0 end xp,
+    case when jsonb_typeof(save#>'{st,kills}') = 'number' then (save#>>'{st,kills}')::numeric else 0 end k,
+    case when jsonb_typeof(save#>'{st,pvp}') = 'number' then (save#>>'{st,pvp}')::numeric else 0 end v from public.esmerot_contas)
+  select jsonb_build_object('nivel', coalesce((select jsonb_agg(jsonb_build_object('n', nome, 'xp', xp)) from (select nome, xp from c order by xp desc, k desc, nome limit 20) a), '[]'::jsonb),
+    'pvp', coalesce((select jsonb_agg(jsonb_build_object('n', nome, 'v', v)) from (select nome, v from c where v > 0 order by v desc, nome limit 10) b), '[]'::jsonb)) $$;
+revoke all on function public.es_ranking() from public;
+grant execute on function public.es_ranking() to anon, authenticated;
+
 revoke all on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) from public;
 grant execute on function public.es_criar(text, text, text, jsonb, bigint), public.es_entrar(text, text), public.es_salvar(text, text, jsonb, bigint), public.es_senha(text, text, text) to anon, authenticated;
 
