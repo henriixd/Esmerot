@@ -104,7 +104,7 @@ function hitP(m,tg,d,e){if(Math.random()<.3)voz(m,.5);const r=e!='fisico'||dist(
  if(tg==P)setTimeout(()=>hurt(d,MON[m.k].n,e,MON[m.k].lv),r?60+dist(m,tg)*45:60);ring('a',[m.id,tg==P?myPeer:tg.peer,d,e])}
 function lungeAt(o,t){o.lunge=now();o.lx=Math.sign(t.x-o.x);o.ly=Math.sign(t.y-o.y);if(o.lx)o.flip=o.lx>0}
 function hurt(d,from,e,ml=1,pv=0){if(!playing||S.hp<=0||safe(P))return;if(from==MON.mundo.n)return munFere(e);if(e=='fisico'){if(Math.random()*100<12+ST.def*.55)d=Math.max(0,d-ST.def*.9);skill('d',1)}
- const K=Math.max(100,ml*1.6);d=Math.round(d*K/(K+ST.arm*1.5+S.sk.d[0]*.6));if(d<=0){fx.push({t:now(),k:'block',x:P.x,y:P.y});SFX.block();return}
+ const K=Math.max(100,ml*1.6);d=Math.round(d*K/(K+ST.arm*1.5+S.sk.d[0]*.6)*(S.voc==8?.85:1)*(P.buff.esc>now()?.5:1));if(d<=0){fx.push({t:now(),k:'block',x:P.x,y:P.y});SFX.block();return}
  if(d>=1&&P.buff.mana>now()){const u=Math.min(S.mp,d);S.mp-=u;d-=u;if(u)float(P.x,P.y,'-'+u,'#6aa8ff')}
  if(d>0){S.hp-=d;P.flash=now();float(P.x,P.y,'-'+d,'#ff4b3e');SFX.hurt()}dirty=1;if(S.hp<=0)die(from,pv)}
 function die(from,pv){if(pv&&P.pvBy)ring('u',[P.pvBy.peer]);S.hp=0;SFX.die();target=null;path=null;const l=lvOf(S.xp),loss=pv?0:Math.min(S.xp-xpFor(l),Math.round((xpFor(l+1)-xpFor(l))*.1));S.xp-=loss;log(`Você foi derrotado por ${from}. Perdeu ${loss} de experiência.`,'bad');
@@ -391,7 +391,7 @@ function draw(){if(!playing)return cover();quadro(VW,VH);const t=now(),me=playin
   else if(o[1]==5)body(mobL(o[4]),o[2],o[3][0],o[3][1],o[3][2],escPet(o[4],o[5]));
   else if(o[1]==3)body({L:['m_'+o[2].s],ty:'h'},o[2],o[2].x,o[2].y,-1);
   else if(o[1]==2)body(dollL(o[2].sex,o[2].hair,o[2].o,!o[2].d,o[2].ro,o[2].vo,o[2].rc),o[2],o[3][0],o[3][1],o[3][2]);
-  else{if(P.buff.mana>t||P.buff.dmg>t||P.buff.regen>t){lc.fillStyle=P.buff.mana>t?'#58a6ff55':P.buff.dmg>t?'#ff4b3e55':'#6dff7a55';const w=22+((t/120|0)%3)*3;lc.fillRect(Math.round(me[0]*32-ox)+16-w/2,Math.round(me[1]*32-oy)+25,w,6)}if(P.buff.inv>t)lc.globalAlpha=.4;body(dollL(S.sex,S.hair,outfit(),!P.d,S.skin,S.voc,S.rc),P,me[0],me[1],me[2]);lc.globalAlpha=1}}
+  else{if(P.buff.mana>t||P.buff.dmg>t||P.buff.regen>t||P.buff.esc>t){lc.fillStyle=P.buff.esc>t?'#ffe08a66':P.buff.mana>t?'#58a6ff55':P.buff.dmg>t?'#ff4b3e55':'#6dff7a55';const w=22+((t/120|0)%3)*3;lc.fillRect(Math.round(me[0]*32-ox)+16-w/2,Math.round(me[1]*32-oy)+25,w,6)}if(P.buff.inv>t)lc.globalAlpha=.4;body(dollL(S.sex,S.hair,outfit(),!P.d,S.skin,S.voc,S.rc),P,me[0],me[1],me[2]);lc.globalAlpha=1}}
  // efeitos
  for(let i=fx.length;i--;){const f=fx[i],a=t-f.t;if(a<0)continue;const X=Math.round(f.x*32-ox),Y=Math.round(f.y*32-oy);let D=400;
   if(f.k=='proj'){D=f.dur;if(a<D){const q=a/D,x=Math.round((f.x+(f.tx-f.x)*q)*32-ox),y=Math.round((f.y+(f.ty-f.y)*q)*32-oy)-6,d=dirIdx(f.tx-f.x,f.ty-f.y);tile(f.e=='fogo'?'e_searing_ray'+(2+(a/50|0)%3):f.e=='gelo'?'e_icicle'+d:f.e=='terra'?'e_poison_arrow'+d:f.e=='energia'?'e_magic_dart'+(a/40|0)%6:'e_stone_arrow'+d,x,y);if(f.e!='fisico')lights.push([x+16,y+16,2.5])}}

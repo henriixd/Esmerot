@@ -149,3 +149,4 @@ b,h2,h3,.row b{font-weight:400}
 #create .vocs{gap:6px}#create .voc{font-size:21px!important;min-height:0}#create .voc canvas{max-width:none;width:112px!important;margin:-8px 0 -2px}#create #vd{font-size:23px;min-height:28px}
 #create .opts input{height:56px;font-size:25px}#title #create .go{font-size:32px;min-height:74px}
 #create .vrow .btn{font-size:23px;min-height:54px}#create .vrow{gap:7px;margin-bottom:7px}#create .vdesc{font-size:20px;min-height:50px;margin:0 0 8px}#create .retrato{width:338px;height:286px;margin:0 auto 9px}}
+#lxt{margin:4px 0;text-align:center;font-size:17px;color:#ff9a7a}#lixo{margin-top:4px}#lixo[hidden],#lxt[hidden]{display:none}#bag.lixo{outline:2px solid #d2452a}#jogar.on{background:#6b1a10;border-color:#ff7a5a;color:#ffd9c9}.mmb{flex-wrap:wrap}

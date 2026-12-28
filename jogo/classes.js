@@ -1,8 +1,8 @@
 // Esmerot: o que cada classe nova tem de especial. Ajudantes do Necromante e robôs do Engenheiro
 'use strict';
 const SERVOS=[];
-// dano especial: bárbaro ferido, golpe saindo do invisível, e a cura do paladino
-function passiva(m){let k=1;if(S.voc==7)k*=1+(1-clamp(S.hp/ST.hp,0,1))*.7;if(P.buff.inv>now()){k*=2;P.buff.inv=0;sendMe()}if(S.voc==8&&S.hp>0&&S.hp<ST.hp&&!((P.cd.fe||0)>now())){P.cd.fe=now()+500;S.hp=Math.min(ST.hp,S.hp+ST.hp*.02);dirty=1}return k}
+// dano especial: bárbaro ferido e golpe saindo do invisível
+function passiva(m){let k=1;if(S.voc==7)k*=1+(1-clamp(S.hp/ST.hp,0,1))*.7;if(P.buff.inv>now()){k*=2;P.buff.inv=0;sendMe()}return k}
 function chamaServos(s){const t=now(),torre=s.t=='torre',mx=torre?2:6;let n=s.h;for(let j=1;j<4&&n;j++)for(const[a,b]of[[-j,0],[j,0],[0,-j],[0,j],[-j,-j],[j,j],[j,-j],[-j,j]]){if(!n)break;const x=P.x+a,y=P.y+b;if(!free(x,y)||PORT[I(x,y)]||SERVOS.some(q=>q.x==x&&q.y==y))continue;n--;SERVOS.push({k:torre?'torre':'esq',x,y,fx:x,fy:y,t0:t,dur:1,ate:t+(torre?22000:20000),gol:0,mov:0,dm:s.k,id:n*5,born:t,reg:regOf(x,y)});fx.push({t,k:'puff',x,y});puffs(x,y,14,torre?['#ffd84a','#9ad8ff']:['#b86bff','#ddd'],1.4,1.4)}
  while(SERVOS.length>mx)tiraServo(SERVOS[0]);SFX.magic();log(torre?'Robô montado! Ele atira nos monstros perto dele.':'Levantem-se! Os esqueletos lutam ao seu lado.','good')}
 function tiraServo(q){const i=SERVOS.indexOf(q);if(i>=0)SERVOS.splice(i,1);puffs(q.x,q.y,10,['#999','#555'],1.2,1.2)}
