@@ -289,6 +289,8 @@ const okRc=r=>{if(!Array.isArray(r))return[0,0,0];const a=num(r[0],0,7)|0,C=RACA
 function dollL(sex,hair,o,back,skin,voc,rc){const K=SKINS[skin],w=ITEMS[o[3]],vc=voc!=null?voc:w&&w.v?w.v[0]:0,[ra,cor,mo]=rc||[0,0,0],M=MODELOS[vc*3+mo],D=o.map(k=>k&&ITEMS[k]?'d_'+ITEMS[k].d:''),b=sex?'f':'m';
  if(!o[1]||o[1]=='robe')D[1]=M.b;const elmo=D[0];if(!D[0])D[0]=M.k||'';if(!D[4])D[4]=M.l||'d_pants';if(!D[5])D[5]=M.f||'d_bo1';
  if(K){D[1]='d_'+K.k;if(K.h)D[0]='d_'+K.h;if(K.l)D[4]='d_'+K.l;if(K.f)D[5]='d_'+K.f;if(K.gold){if(D[2])D[2]+='|#ffc21e';if(D[3])D[3]+='|#ffc21e'}}
+ // dragão não segura cajado: o poder dele continua valendo, só não aparece
+ if((ra==7||ra==3)&&w&&w.v&&w.v.includes(2))D[3]='';
  if(ra==7){const R={L:['d_hid'+cor,mo?1:0,o[1]&&o[1]!='robe'||K?D[1]:'',K&&K.gold?'d_kh_real':elmo||K&&K.h?D[0]:'',o[4]||K&&K.l?D[4]:'',o[5]||K&&K.f?D[5]:'',K&&K.gold?'#ffc21e':''],wp:D[3],sh:D[2],bk:false,cl:'',ty:'hid',bow:!!(w&&w.v&&w.v[0]==1),hid:1};return R}
  if(ra==3){const rb=o[1]&&o[1]!='robe'||K?D[1]:'',R={L:['d_drg'+(K&&K.gold?2:cor),D[5]&&(o[5]||K&&K.f)?D[5]+'@f':'',rb?rb+'@c':'',elmo||K&&K.h?D[0]+'@h':''].filter(Boolean),wp:D[3],sh:D[2],bk:false,cl:'',ty:'r',bow:!!(w&&w.v&&w.v[0]==1),drg:1};if(K&&K.gold)R.L=[R.L[0],'ouro!',D[1]+'@c'];return R}
  let L,cl=K&&K.c?'d_'+K.c:M.c||'',rb=K?K.r:/robe/.test(D[1]);
