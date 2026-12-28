@@ -3,7 +3,7 @@
 const SEG={on:false,t:0,id:'',falha:0},TOQUE=matchMedia('(pointer:coarse)').matches;
 // para onde ir: missão pronta, missão de caça, história ou treino
 function segAlvo(){const act=Object.keys(S.task).filter(i=>MISSI[i]),br=NPC.find(n=>n.t=='task');if(act.some(i=>S.task[i]>=MISSI[i].q))return{n:br.n,x:br.x,y:br.y,fim:'Missão pronta! Fale com a Capitã Bruna para receber o prêmio.',npc:br};
- if(lvOf(S.xp)>=EVONV&&!S.evoN&&!RACAS[S.rc[0]].evo||lvOf(S.xp)>=EVONV2&&!S.evoN2&&S.rc[0]==3){const m=NPC.find(n=>n.t=='evo');return{n:m.n,x:m.x,y:m.y,fim:'Este é o Mestre Aurion. Ele cuida das evoluções.',npc:m}}
+ if(lvOf(S.xp)>=EVONV&&!S.evoN&&!RACAS[S.rc[0]].evo||lvOf(S.xp)>=EVONV2&&!S.evoN2&&RACAS[S.rc[0]].evo==1){const m=NPC.find(n=>n.t=='evo');return{n:m.n,x:m.x,y:m.y,fim:'Este é o Mestre Aurion. Ele cuida das evoluções.',npc:m}}
  const c=act.filter(i=>S.task[i]<MISSI[i].q).map(i=>MISSI[i].k);if(c.length)return{k:c,fim:'Chegamos! Aqui ficam os monstros da sua missão.'};
  const F=hFase(),h=hProx(),b=F==1?CHAVE:F==2?FINAL:h&&h[0];if(b&&F<3&&ST.lv>=MON[b].lv*.8)return{k:[b],fim:`Chegamos! ${MON[b].n} está logo ali. Prepare as poções!`};
  let top=null;for(const m of MB){const M=MON[m.k];if(!M.boss&&M.lv<=ST.lv*1.05+1&&(!top||M.lv>MON[top].lv))top=m.k}return{k:[top],fim:`Chegamos! Treine com ${MON[top].n} para ficar mais forte.`,tr:1}}
