@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=57;
+const VERSAO=58;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -178,7 +178,7 @@ const SP=[
 const STAFF={sombra:{n:'Alma Penada',ic:'z_haunt',t:'area',r:2,k:1.6},fogo:{n:'Chuva de Fogo',i:'fstorm',t:'tarea',r:2,k:1.5},gelo:{n:'Explosão de Gelo',i:'istorm',t:'area',r:2,k:1.6},energia:{n:'Relâmpago',i:'bolt',t:'wave',r:5,k:1.4},terra:{n:'Nuvem Venenosa',i:'poison',t:'tarea',r:2,k:1.45}};
 
 // jeito de se mexer: h pessoa, b bicho de quatro patas, s rastejante, f voador, r de manto
-const MOVE={};for(const[t,l]of[['i','roach spider redb tara wspi orbs scor escor'],['b','rat hog wolf bear frog sphinx pbear ibeast idrag drag gdrag sdrag hydra hhound'],['s','worm adder mocc naga'],['f','bat ghost'],['r','orcm orcb vamp lich lichb']])for(const k of l.split(' '))MOVE[k]=t;
+const MOVE={};for(const[t,l]of[['i','roach spider redb tara wspi orbs scor escor'],['b','rat hog wolf bear frog sphinx pbear ibeast idrag drag gdrag sdrag hydra hhound'],['s','worm adder mocc naga'],['f','bat ghost drac'],['r','orcm orcb vamp lich lichb']])for(const k of l.split(' '))MOVE[k]=t;
 // roupas da loja: k corpo, h cabeça, l calça, c capa ou asas; b: bônus em % (vida, dano, defesa, velocidade)
 const SKINS={
  monge:{n:'Monge Azul',p:35,k:'k_monge',r:1},ninja:{n:'Ninja da Noite',p:40,k:'k_ninja',h:'kh_ninja',l:'kl_ninja',c:'cl_black'},bobo:{n:'Bobo da Corte',p:45,k:'k_bobo',h:'kh_bobo'},pirata:{n:'Pirata do Mar Azul',p:50,k:'k_pirata',h:'kh_pirata'},
@@ -195,11 +195,11 @@ const SKINS={
 const BREATH3={n:'Sopro Triplo',i:'breath',t:'wave',r:9,k:7.5,el:'fogo'},PODER={14:{n:'Noite Eterna',ic:'z_darkness',t:'area',r:5,k:4.4,el:'sombra',ult:1},15:{n:'Sopro da Morte',ic:'z_corpse_rot',i:'poison',t:'wave',r:8,k:4.8,el:'sombra'},16:{n:'Tempestade Viva',ic:'z_tornado',t:'chain',r:7,h:8,k:3.2,el:'energia'},17:{n:'Terremoto Gigante',ic:'z_shatter',t:'area',r:5,k:4.4,el:'terra',ult:1},18:{n:'Luz Divina',ic:'z_dazzling_spray',t:'reap',r:5,k:4,el:'sol'},19:{n:'Mil Foguetes',ic:'z_fireball',t:'multi',r:8,h:10,k:1.1,el:'fogo'},20:{n:'Raio do Titã',ic:'z_chain_lightning',t:'chain',r:7,h:7,k:3.6,el:'energia'},21:{n:'Tempestade do Deserto',ic:'z_sandblast',t:'rain',r:3,h:7,k:1.5,el:'terra'},22:{n:'Tsunami',ic:'z_ozocubus_refrigeration',t:'wave',r:8,k:4.8,el:'gelo'},23:{n:'Raízes do Mundo',ic:'z_summon_forest',t:'reap',r:5,k:4,el:'terra'}},skPw=()=>S.skin=='dragao'?BREATH:SKINS[S.skin]&&SKINS[S.skin].pw||null,soproDe=()=>S&&S.rc?S.rc[0]==7?BREATH3:S.rc[0]==3?BREATH:PODER[S.rc[0]]||null:null;
 const BREATH={n:'Sopro do Dragão',i:'breath',t:'wave',r:6,k:3.2,el:'fogo'};
 const GEMS=[[10,1000],[100,9000],[1000,80000]];
-const MAXLV=50000;
+const MAXLV=100000;
 // as classes novas herdam as peças da classe parecida
 for(const k in ITEMS){const v=ITEMS[k].v;if(v&&v[0]<4)HER.forEach((h,c)=>{if(c>3&&v.includes(h)&&!v.includes(c))v.push(c)})}
 // ---------- masmorras do nível 100 ao 50.000: monstros e itens criados a partir dos que já existem
-const TIER=[{n:'Ancestral',lv:110,c:'#4fd0ff'},{n:'Abissal',lv:340,c:'#b03cff'},{n:'Celestial',lv:900,c:'#ffe066'},{n:'Primordial',lv:1850,c:'#ff3355'},{n:'Eterno',lv:3100,c:'#7dffb0'},{n:'Cósmico',lv:4500,c:'#6a8cff'},{n:'Divino',lv:6200,c:'#fff2b0'},{n:'Infinito',lv:8200,c:'#ff7de9'},{n:'Astral',lv:10400,c:'#8affff'},{n:'Quântico',lv:16500,c:'#c6ff4a'},{n:'Místico',lv:25500,c:'#ff9a4a'},{n:'Supremo',lv:37500,c:'#ff4a6e'}];
+const TIER=[{n:'Ancestral',lv:110,c:'#4fd0ff'},{n:'Abissal',lv:340,c:'#b03cff'},{n:'Celestial',lv:900,c:'#ffe066'},{n:'Primordial',lv:1850,c:'#ff3355'},{n:'Eterno',lv:3100,c:'#7dffb0'},{n:'Cósmico',lv:4500,c:'#6a8cff'},{n:'Divino',lv:6200,c:'#fff2b0'},{n:'Infinito',lv:8200,c:'#ff7de9'},{n:'Astral',lv:10400,c:'#8affff'},{n:'Quântico',lv:16500,c:'#c6ff4a'},{n:'Místico',lv:25500,c:'#ff9a4a'},{n:'Supremo',lv:37500,c:'#ff4a6e'},{n:'Esquecido',lv:50500,c:'#9fd0c0'},{n:'Dimensional',lv:62500,c:'#7a5cff'},{n:'Solar',lv:75000,c:'#ffb52a'},{n:'Absoluto',lv:87500,c:'#ffffff'}];
 const DEEP=[[['anub',120,1],['wspi',145,.9],['sphinx',175,1.1],['gdrag',215,1.2],['lich',250,.9],['orbs',280,1,'Rainha Ancestral']],
  [['rdev',360,1],['hhound',430,.9],['hydra',510,1.2],['demon',620,1.2],['vamp',700,.9],['fiend',820,1,'Senhor do Abismo']],
  [['ibeast',950,1],['fgiant',1100,1.1],['ghost',1250,.8],['idrag',1400,1.2],['sphinx',1550,1.1],['sdrag',1750,1,'Tempestade Celestial']],
@@ -211,16 +211,20 @@ const DEEP=[[['anub',120,1],['wspi',145,.9],['sphinx',175,1.1],['gdrag',215,1.2]
  [['wspi',10500,1],['ghost',11500,.9],['idrag',12700,1.2],['sphinx',14000,1.1],['fgiant',15200,1.2],['sdrag',16500,1.2,'Rainha das Estrelas']],
  [['orbs',16800,1],['vamp',18300,1],['hydra',20000,1.2],['demon',22000,1.2],['firg',23800,1.2],['gdrag',25500,1.2,'Senhor do Tempo']],
  [['hhound',26000,1],['anub',28300,1.1],['ibeast',30800,1.1],['lich',33200,1.1],['idrag',35500,1.2],['fiend',37500,1.3,'Pesadelo Eterno']],
- [['rdev',38000,1],['sphinx',40500,1.1],['hydra',43000,1.2],['demon',45500,1.2],['gdrag',48000,1.2],['sdrag',50000,1.4,'Imperador Supremo']]];
+ [['rdev',38000,1],['sphinx',40500,1.1],['hydra',43000,1.2],['demon',45500,1.2],['gdrag',48000,1.2],['sdrag',50000,1.4,'Imperador Supremo']],
+ [['ghoul',51000,1],['skel',53500,1],['vamp',56000,1],['lich',58500,1.1],['orbs',61000,1.1],['lichb',62500,1.4,'Rei Esquecido']],
+ [['ghost',63500,.9],['wspi',66000,1],['naga',68500,1.1],['hydra',71000,1.2],['idrag',73500,1.2],['orbs',75000,1.4,'Tecelã das Dimensões']],
+ [['scor',76000,1],['anub',78500,1.1],['sphinx',81000,1.1],['firg',83500,1.2],['gdrag',86000,1.2],['fiend',87500,1.4,'Senhor do Sol Negro']],
+ [['demon',88500,1.1],['hhound',91000,1],['idrag',93500,1.2],['sdrag',96000,1.2],['gdrag',98500,1.3],['fiend',100000,1.6,'O Absoluto']]];
 DEEP.forEach((l,t)=>l.forEach(([k,lv,w,boss])=>{const b=MON[k],f=lv/75,dm=Math.round(2.4*lv*w*(boss?1.35:1)),id=k+'_'+(t+1);
- MON[id]={n:boss||`${b.n} ${TIER[t].n}`,sp_:boss&&t==3?'gdrag':k,hp:Math.round(42*lv*Math.pow(f,.15)*w*(boss?9:1)),xp:Math.round(4200*Math.pow(f,1.3)*w*(boss?9:1)*(t>3?lv/2900:1)*(t>7?8:1)),dm,sp:Math.max(300,b.sp-30),g:Math.round(lv*5*(boss?12:1)),lv,tc:TIER[t].c,t:t+1};if(b.r)MON[id].r=[b.r[0],Math.round(dm*.95),b.r[2]];if(b.fly)MON[id].fly=1;if(boss)MON[id].boss=1;MOVE[id]=MOVE[MON[id].sp_]}));
+ MON[id]={n:boss||`${b.n} ${TIER[t].n}`,sp_:boss&&t==3?'gdrag':k,hp:Math.round(42*lv*Math.pow(f,.15)*w*(boss?9:1)),xp:Math.round(4200*Math.pow(f,1.3)*w*(boss?9:1)*(t>3?lv/2900:1)*(t>7?8:1)*(t>11?3:1)),dm,sp:Math.max(300,b.sp-30),g:Math.round(lv*5*(boss?12:1)),lv,tc:TIER[t].c,t:t+1};if(b.r)MON[id].r=[b.r[0],Math.round(dm*.95),b.r[2]];if(b.fly)MON[id].fly=1;if(boss)MON[id].boss=1;MOVE[id]=MOVE[MON[id].sp_]}));
 {const base=['tsword3','arb3','st7','st8','ls3','bk3','he4','hat3','gdrag','robep','l4','boots4','tour','am4','lsomb','foice','glaive','machs','marrub','ltrov'];
- TIER.forEach((T,t)=>base.forEach((k,j)=>{const b=ITEMS[k],lv=Math.min(t>7?49500:9900,T.lv+j*Math.round(T.lv*(t>3?.016:.03))),m=lv/75*1.05,o={...b,n:`${b.n} ${T.n}`,lv,tc:T.c};for(const a of['atk','def','arm','hp','mp'])if(b[a])o[a]=Math.round(b[a]*m);if(b.ml)o.ml=Math.round(b.ml*Math.pow(m,.55)*1.6);if(b.crit)o.crit=b.crit+(Math.min(t,7)+1)*3;ITEMS[k+'_'+(t+1)]=o}))}
+ TIER.forEach((T,t)=>base.forEach((k,j)=>{const b=ITEMS[k],lv=Math.min(t>11?99500:t>7?49500:9900,T.lv+j*Math.round(T.lv*(t>3?.016:.03))),m=lv/75*1.05,o={...b,n:`${b.n} ${T.n}`,lv,tc:T.c};for(const a of['atk','def','arm','hp','mp'])if(b[a])o[a]=Math.round(b[a]*m);if(b.ml)o.ml=Math.round(b.ml*Math.pow(m,.55)*1.6);if(b.crit)o.crit=b.crit+(Math.min(t,7)+1)*3;ITEMS[k+'_'+(t+1)]=o}))}
 // ---------- missões: cada criatura tem uma sequência de caçadas; os feitos contam sozinhos
 const ROMA=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV','XVI','XVII','XVIII','XIX','XX'],MISS=[];
 for(const k in MON){const m=MON[k],q0=m.boss?1:Math.max(10,Math.min(40,Math.round(10+m.lv*.35)));(m.boss?[1,3,8]:[1,2,4,8,15]).forEach((x,r)=>MISS.push({id:k+'.'+r,k,q:q0*x,r,lv:m.lv,last:r==(m.boss?2:4)}))}
 MISS.sort((a,b)=>a.lv-b.lv||a.r-b.r);const MISSI=Object.fromEntries(MISS.map(m=>[m.id,m]));
-const FEITOS=[];for(const[s,n,l]of[['lvl','Chegar ao nível $',[10,20,30,50,75,100,150,200,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,15000,20000,25000,30000,40000,50000]],['kills','Derrotar $ criaturas',[50,200,500,1000,2500,5000,10000,25000,50000,100000]],['boss','Derrotar $ chefes',[1,5,20,50,100,300,1000]],['ouro','Juntar $ de ouro em caçadas',[1e3,1e4,1e5,1e6,1e7,1e8]],['raro','Achar $ itens raros ou melhores',[5,25,100,300,1000]],['lend','Achar $ itens lendários',[1,5,20,50,150]],['forja','Melhorar $ itens na forja',[5,25,100,300]],['vis','Descobrir $ lugares',[2,4,6,8,10,14,18]]])l.forEach((q,i)=>FEITOS.push({id:s+'.'+i,s,n,q,g:Math.min(40000,Math.round(5*Math.pow(1.7,i)))}));
+const FEITOS=[];for(const[s,n,l]of[['lvl','Chegar ao nível $',[10,20,30,50,75,100,150,200,300,400,500,750,1000,1500,2000,2500,3000,4000,5000,6000,7000,8000,9000,10000,15000,20000,25000,30000,40000,50000,60000,70000,80000,90000,100000]],['kills','Derrotar $ criaturas',[50,200,500,1000,2500,5000,10000,25000,50000,100000]],['boss','Derrotar $ chefes',[1,5,20,50,100,300,1000]],['ouro','Juntar $ de ouro em caçadas',[1e3,1e4,1e5,1e6,1e7,1e8]],['raro','Achar $ itens raros ou melhores',[5,25,100,300,1000]],['lend','Achar $ itens lendários',[1,5,20,50,150]],['forja','Melhorar $ itens na forja',[5,25,100,300]],['vis','Descobrir $ lugares',[2,4,6,8,10,14,18]]])l.forEach((q,i)=>FEITOS.push({id:s+'.'+i,s,n,q,g:Math.min(40000,Math.round(5*Math.pow(1.7,i)))}));
 // ---------- status: 3 pontos por nível
 const PTS=[['f','Força','+0,35 de dano nos ataques','gsword'],['v','Vitalidade','+5 de vida','hp'],['i','Inteligência','+10 de mana e magias mais fortes','mp'],['a','Agilidade','Mais velocidade e crítico','boots4'],['d','Defesa','+0,3 de armadura','sh3']];
 const SOLPOW={n:'Explosão Solar',ic:'z_orb_of_destruction',i:'fstorm',t:'area',r:5,k:4.5,el:'sol',ult:1};
