@@ -11,7 +11,7 @@ const nInt=(v,a,b)=>Math.floor(num(+v,a,b,a)),liD=k=>MB_LV.reduce((a,b)=>Math.ab
 // ---------- montarias
 const MONTA={wolf:{n:'Lobo Cinzento',v:.12,o:20000},yak:{n:'Iaque Peludo',v:.16,o:150000},bear:{n:'Urso Pardo',v:.2,o:800000},pbear:{n:'Urso Polar',v:.24,g:1500},hhound:{n:'Cão de Fogo',v:.28,g:3000},elef:{n:'Elefante de Guerra',v:.24,o:20000000,z:1.05,h:.6},grif:{n:'Grifo Real',v:.33,g:8000,z:1.2,h:.5},tart:{n:'Tartaruga Ancestral',v:.3,d:'Pesque os 12 peixes diferentes'},hipo:{n:'Hipogrifo Flamejante',v:.38,d:'Chegue ao andar 40 da Torre',z:1.2}},
  okMo=k=>typeof k=='string'&&Object.hasOwn(MONTA,k)?k:'',
- tamO=o=>{const r=o==P?S.rc&&S.rc[0]:o.rc&&o.rc[0];return r==7?1.7:r==3?1.4:r>7?1.3:1},
+ tamO=o=>{const r=o==P?S.rc&&S.rc[0]:o.rc&&o.rc[0];const k=o==P?S.skin:o.ro;return(r==7?1.7:r==3?1.5:r==2?1.14:r>7?tamR(r):1)*(k=='ouro'?SKINS.ouro.size:1)},
  MT={chega:300,pula:420,desce:620},
  // guarda quando montou ou desceu, para animar (vale para você e para os outros)
  mAg=(o,m)=>{m=o.voa?'':m||'';if(o._mo===undefined)o._mo=m;else if(o._mo!=m){o.mv_=o._mo;o._mo=m;o.mt0=now()}return m||(o.mv_&&now()-o.mt0<MT.desce?o.mv_:'')},
