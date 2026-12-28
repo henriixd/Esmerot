@@ -127,7 +127,7 @@ function reward(m){if(m.k=='mundo'){petMata(m);return munPremio()}histKill(m.k);
  for(const id in S.task){const T_=MISSI[id];if(!T_||!missOk(T_,m)||S.task[id]>=T_.q)continue;if(++S.task[id]>=T_.q){log(`Missão completa: ${missN(T_)}! Fale com a Capitã Bruna.`,'good');big('Missão completa!','#7de03a')}}
  gainXp(x);dirty=1}
 // ---------- ataque e magias
-const manual=()=>held.size>0;
+const HM={id:null,on:false,t:0};const manual=()=>held.size>0||HM.on;
 function wdmg(){const l=ST.lv,sk=magico(S.voc)?ST.ml*1.6+8:S.sk.a[0];return(ST.atk*.85+sk*ST.atk*.032+l*.5+ST.fo)*rnd(.45,1)}
 const sdmg=k=>(ST.lv*1+(magico(S.voc)?ST.ml*2.2:S.sk.a[0]*1)+ST.atk*.9+ST.in)*k*rnd(.8,1.15);
 function autoAtk(){if(!target||S.hp<=0)return;const m=target;if(m.dead||m.reg!=regOf(P.x,P.y)||dist(P,m)>14){target=null;dirty=1;return}

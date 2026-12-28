@@ -20,7 +20,7 @@ function botCast(so){if(S.hp<=0)return;const t=now(),near=target&&!target.dead?d
 function botTick(){if(!playing||!S||!S.botOn||!S.bot){return}const t=now();
  if(S.hp<=0){if(!BOT.dead){BOT.dead=t;BOT.f=Math.max(.15,BOT.f*.8);BOT.ok=0}else if(t-BOT.dead>2500){BOT.dead=0;respawn();log('O Bot voltou e vai caçar monstros mais fracos.','good')}return}BOT.dead=0;
  if(t-(BOT.last||=t)>12000){BOT.last=t;BOT.f=Math.max(.15,BOT.f*.75);BOT.ok=0;BOT.next=0;target=null;BOT.cool=0}
- if(held.size){BOT.last=t;BOT.cool=t+1500;target=target&&!target.dead?target:null;return}
+ if(manual()){BOT.last=t;BOT.cool=t+1500;target=target&&!target.dead?target:null;return}
  if(P.voa)voar(false);S.auto=true;chase=true;P.solto=0;if(t>BOT.next){BOT.next=t+3000;botBag();BOT.top=MB.reduce((a,m)=>botOk(m)?Math.max(a,MON[m.k].lv):a,1)}
  if(S.hp<ST.hp*.22&&!safe(P)&&!S.bag.some(b=>ITEMS[b.i].use=='hp'&&ITEMS[b.i].lv<=ST.lv)&&S.skin!='ouro'){tp(60,62);S.hp=ST.hp;S.mp=ST.mp;BOT.f=Math.max(.15,BOT.f*.9);BOT.cool=0;return}
  if(target&&(target.dead||target.reg!=regOf(P.x,P.y)||target.isP&&!(P.pvBy&&t-P.pvBy.t<8000)))target=null;
