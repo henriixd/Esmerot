@@ -105,5 +105,7 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
  const chefes=L=>{for(const r of L)if(r.b&&!SPAWN.some(s=>s[0]==r.b))for(const[x,y]of r.free.slice().sort((a,b)=>Math.hypot(a[0]-r.far[0],a[1]-r.far[1])-Math.hypot(b[0]-r.far[0],b[1]-r.far[1])))if(sp(r.b,x,y))break};chefes(REG.slice(0,10));
  SPAWN.push(['mundo',44,98]);
  // masmorras novas entram no fim da lista, para não trocar o número dos monstros antigos
- RR=rngOf(991177);enche(10,REG.length);chefes(REG.slice(10))
+ RR=rngOf(991177);enche(10,REG.length);chefes(REG.slice(10));
+ // personagem secreto, no beco atrás da casa da vila
+ NPC.push({x:72,y:67,s:'n_sombra',n:'O Encapuzado',t:'oculto'});O[I(72,67)]=ob('npc',{b:1,inv:1})
 }
