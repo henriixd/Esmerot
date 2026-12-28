@@ -213,3 +213,9 @@ b,h2,h3,.row b{font-weight:400}
 .cel #act .btn{background:radial-gradient(circle at 40% 35%,#c8452a,#4a1008)}.cel #esq{background:radial-gradient(circle at 40% 35%,#3a86bd,#0f2a40)}.cel #esq.off{background:linear-gradient(0deg,#000a var(--f,0%),transparent var(--f,0%)),#25323c}.cel #bvoar{background:radial-gradient(circle at 40% 35%,#b9862a,#4a2c04)}.cel #bvoar.on{background:radial-gradient(circle at 40% 35%,#2a8ab0,#0d3a50)}
 .cel #obj{background:#14120fe0}.cel #omun{background:#1b1236e0}.cel #omun.on{background:#3a1f8a}.cel #grp #bpvp{background:#24211d}.cel #grp #bpvp.on{background:#7a1712}
 .cel #act .btn,.cel #esq,.cel #bvoar,.cel #bvoar.on{background:#14120f80;border:3px solid #8b8577;opacity:.85}.cel #act .btn:active,.cel #esq:active,.cel #bvoar.on{border-color:#d99a2b;opacity:1}.cel #esq.off{background:linear-gradient(0deg,#000a var(--f,0%),transparent var(--f,0%)),#14120f80}
+
+/* tela limpa do Passe Bot, só no computador */
+#blimpo{position:absolute;right:8px;top:8px;z-index:3;width:44px;min-height:40px;padding:0;font-size:30px;line-height:1}.limpo #blimpo{opacity:.55}.limpo #blimpo:hover{opacity:1}
+body.pre #blimpo,.cel #blimpo{display:none}@media(min-width:761px){#blimpo{zoom:var(--hud,1)}}
+.limpo body:not(.pre) .side,.limpo body:not(.pre) #bot,.limpo #grp,.limpo #tl,.limpo #tr,.limpo #pad,.limpo #act,.limpo #esq,.limpo #bvoar,.limpo #combo{display:none!important}
+.limpo #app{grid-template:minmax(0,1fr)/minmax(0,1fr)}.limpo #stage{grid-area:1/1}
