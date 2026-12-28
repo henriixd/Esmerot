@@ -1,5 +1,5 @@
 // Esmerot: gera o mundo. É sempre igual para todos os jogadores (mesma semente).
-const W=200,H=346,T=32;
+const W=200,H=372,T=32;
 function rngOf(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const REG=[{n:'Esmerot',x:0,y:0,w:120,h:120},{n:'Esgoto',x:124,y:2,w:34,h:32,g:9,w_:'w_slime4',m:['rat','rat','roach','bat','worm'],q:30,lv:1},{n:'Cripta de Mortgar',x:162,y:2,w:36,h:36,g:12,w_:'w_crypt6',m:['skel','ghoul','ghost','vamp','lich'],b:'lichb',q:34,lv:16},{n:'Ninho da Viúva',x:124,y:40,w:34,h:36,g:10,w_:'w_lair4',m:['spider','redb','tara','tara','wspi'],b:'orbs',q:34,lv:16},{n:'Covil dos Dragões',x:162,y:42,w:36,h:36,g:9,w_:'w_orc5',m:['drag','drag','firg','gdrag'],b:'sdrag',q:24,lv:45},{n:'Inferno',x:124,y:82,w:74,h:40,g:11,w_:'w_volc4',m:['hhound','rdev','demon','rdev'],b:'fiend',q:34,lv:55},{n:'Ruínas Ancestrais',x:2,y:126,w:60,h:40,g:8,w_:'w_stone4',m:DEEP[0].slice(0,5).map(a=>a[0]+'_1'),b:DEEP[0][5][0]+'_1',q:44,lv:110},{n:'Abismo',x:70,y:126,w:60,h:40,g:12,w_:'w_volc4',m:DEEP[1].slice(0,5).map(a=>a[0]+'_2'),b:DEEP[1][5][0]+'_2',q:46,lv:340},{n:'Céu Partido',x:138,y:126,w:60,h:40,g:5,w_:'w_gray4',m:DEEP[2].slice(0,5).map(a=>a[0]+'_3'),b:DEEP[2][5][0]+'_3',q:46,lv:900},{n:'Trono Primordial',x:2,y:170,w:90,h:42,g:11,w_:'w_crypt6',m:DEEP[3].slice(0,5).map(a=>a[0]+'_4'),b:DEEP[3][5][0]+'_4',q:60,lv:1850},
  ...[['Jardim Eterno',96,170,50,42,10,'w_lair4',3100],['Vazio Cósmico',148,170,50,42,12,'w_crypt6',4500],['Templo Divino',2,216,94,44,8,'w_gray4',6200],['Fim do Infinito',100,216,98,44,11,'w_volc4',8200]].map(([n,x,y,w,h,g,w_,lv],i)=>({n,x,y,w,h,g,w_,lv,m:DEEP[i+4].slice(0,5).map(a=>a[0]+'_'+(i+5)),b:DEEP[i+4][5][0]+'_'+(i+5),q:i>1?60:46})),
@@ -12,7 +12,7 @@ function ob(k,o={}){if(!(k in OBI)){OBI[k]=OB.length;OB.push({k,b:1,...o})}retur
 const WALLC={w_gray4:'#9a9aa0',w_brown4:'#a4572c',w_slime4:'#3f6f4c',w_crypt6:'#5a5f6a',w_lair4:'#6d5a1a',w_orc5:'#5f4a14',w_volc4:'#a01212',w_stone4:'#8a8a92'};
 for(const k in WALLC)ob(k,{s:1,wall:+k.slice(-1),c:WALLC[k],k:k.slice(0,-1)});
 const TREEC='#0f4414';
-const G=new Uint8Array(W*H),O=new Uint8Array(W*H),PORT={},NPC=[],TP=[],SPAWN=[],I=(x,y)=>y*W+x;
+const G=new Uint8Array(W*H),O=new Uint8Array(W*H),PORT={},NPC=[],TP=[],SPAWN=[],SANT=[],I=(x,y)=>y*W+x;
 const TOWN={x:47,y:49,w:27,h:23,cx:60,cy:62};
 const inTown=(x,y)=>x>=TOWN.x&&x<TOWN.x+TOWN.w&&y>=TOWN.y&&y<TOWN.y+TOWN.h;
 const regOf=(x,y)=>{for(let i=0;i<REG.length;i++){const r=REG[i];if(x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h)return i}return-1};
@@ -108,5 +108,11 @@ const sightT=(x,y)=>{const o=O[I(x,y)];return !G[I(x,y)]||!!(o&&OB[o].s)};
  // masmorras novas entram no fim da lista, para não trocar o número dos monstros antigos
  RR=rngOf(991177);enche(10,14);chefes(REG.slice(10,14));RR=rngOf(330877);enche(14,REG.length);chefes(REG.slice(14));
  // personagem secreto, no beco atrás da casa da vila
- NPC.push({x:72,y:67,s:'n_sombra',n:'O Encapuzado',t:'oculto'});O[I(72,67)]=ob('npc',{b:1,inv:1})
+ NPC.push({x:72,y:67,s:'n_sombra',n:'O Encapuzado',t:'oculto'});O[I(72,67)]=ob('npc',{b:1,inv:1});
+ // aventura: guardião da torre, pescador, monstros da noite e santuários. Tudo no fim, sem mexer no que já existia
+ for(const n of[{x:67,y:58,s:'n_torre',n:'Guardião da Torre',t:'torre'},{x:53,y:62,s:'n_pesca',n:'Pescadora Marina',t:'pesca'}]){NPC.push(n);O[I(n.x,n.y)]=OBI.npc}
+ RR=rngOf(445566);for(let k=0,c=0;k<4000&&c<44;k++){const x=ri(12,108),y=ri(12,108),d=near(x,y),g=G[I(x,y)];if(d<30||g==6||g==14)continue;if(sp(pick(d<40?['skel','ghost']:['ghoul','ghost','vamp']),x,y)){SPAWN[SPAWN.length-1][3]=1;c++}}
+ for(let i=0,k=0;i<5&&k<4000;k++){const x=ri(16,104),y=ri(16,104),p=I(x,y);if(O[p]||!REACH[p]||GR[G[p]][2]||used.has(p)||PORT[p]||near(x,y)<18||SANT.some(s=>Math.hypot(s.x-x,s.y-y)<26)||NPC.some(n=>Math.hypot(n.x-x,n.y-y)<5))continue;O[p]=ob('o_altar'+i,{b:0,tree:0,sant:1,l:3,c:'#ffe14a'});SANT.push({x,y,i});i++}
+ // torre e casa: salas só do jogador
+ for(const[n,x,y,w,h,t]of[['Torre Infinita',2,348,17,17,'torre'],['Sua casa',24,348,15,13,'casa']]){REG.push({n,x,y,w,h,g:12,w_:'w_stone4',lv:1,priv:t,m:[],op:[],free:[]});for(let j=0;j<h;j++)for(let i=0;i<w;i++){const b=!i||!j||i==w-1||j==h-1,p=I(x+i,y+j);G[p]=t=='casa'?8:12;O[p]=b?t=='casa'?OBI.w_brown4:OBI.w_stone4:0;REACH[p]=b?0:1}const q=I(x+(w>>1),y+h-2);O[q]=ob('door',{b:0});PORT[q]={x:60,y:63,r:REG[0]}}
 }

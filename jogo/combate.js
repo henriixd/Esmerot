@@ -3,7 +3,7 @@
 const ESQ={cd:2600,dur:420},COMBO={n:0,t:0},AVISOS=[];
 // ---------- esquiva: pula 2 quadrados e não leva dano durante o pulo
 function esquiva(){if(!playing||!S||S.hp<=0)return;const t=now();if((P.cd.esq||0)>t)return;let a=0,b=0;for(const h of held){a+=DIR[h][0];b+=DIR[h][1]}a=Math.sign(a);b=Math.sign(b);if(!a&&!b){[a,b]=DIR[P.d]}
- let x=P.x,y=P.y,n=0;for(let i=0;i<2;i++){const u=x+a,v=y+b,ok=P.voa?ceu(u,v):passa(u,v)&&!PORT[I(u,v)]&&!(a&&b&&!passa(x+a,y)&&!passa(x,y+b));if(!ok)break;x=u;y=v;n++}
+ let x=P.x,y=P.y,n=0;for(let i=0;i<2;i++){const u=x+a,v=y+b,ok=P.voa?ceu(u,v):passaL(u,v)&&!PORT[I(u,v)]&&!(a&&b&&!passa(x+a,y)&&!passa(x,y+b));if(!ok)break;x=u;y=v;n++}
  P.cd.esq=t+ESQ.cd;P.esq=t+ESQ.dur;if(n){const l=lerp(P);P.fx=l[0];P.fy=l[1];P.x=x;P.y=y;P.t0=t;P.dur=150;path=null;if(a)P.flip=a>0;P.d=a?(a>0?1:3):(b>0?2:0);reveal()}puffs(P.fx,P.fy+.2,10,['#fff','#cfe6ff','#9fb8d8'],1.3,.8);SFX.step();SFX.swing();dirty=1;sendMe();esqBtn()}
 function esqBtn(){const b=$('#esq');if(!b||!playing)return;const f=Math.max(0,(P.cd.esq||0)-now())/ESQ.cd;b.style.setProperty('--f',(f*100).toFixed(0)+'%');b.classList.toggle('off',f>0)}
 $('#esq').onclick=esquiva;setInterval(esqBtn,90);
