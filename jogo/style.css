@@ -257,3 +257,5 @@ html:not(.cel) #bbot{display:none!important}
 @media(min-width:761px) and (pointer:fine),(min-width:761px) and (min-height:501px){#right #tr{grid-template-columns:repeat(12,1fr)}#right #tr .btn{grid-column:span 3;font-size:18px}#right #tr #bst,#right #tr #bms,#right #tr #bmg{grid-column:span 4}#right #tr #bshop{grid-column:1/-1}}
 .cel:not(.deit) #cdir #tr .btn:last-child{grid-column:1/-1;height:30px;min-height:30px;padding-bottom:2px}.cel:not(.deit) #cdir #tr .btn:last-child::before{display:none}.cel:not(.deit) #combo{top:246px}
 .deit #nav,.deit.chat #nav{right:306px}@media(max-width:740px){.deit #nav,.deit.chat #nav{right:281px}.deit #nav .btn{width:36px}}
+.cel #modal .box[data-ami] .tabs .btn{font-size:16px;padding:0 2px;min-width:0}
+.li .bras,.li>.bras{flex:0 0 40px!important;width:40px}

@@ -1,0 +1,26 @@
+// Esmerot: guerra de guildas. Cada semana a guilda soma pontos; a campeã ganha um código surpresa por membro
+const GW={d:null,t:0,erro:0,sobe:0,em:0},GWP={monstro:1,chefe:20,pvp:15};
+function gwPonto(n){if(!S||S.botOn||!minhaG())return;S.gp=Math.min(600,(S.gp|0)+n);dirty=1}
+async function gwSobe(){if(GW.em||!S||!(S.gp>0)||!SV.on()||!ME||!ME.tok||!minhaG()||GW.erro&&Date.now()-GW.sobe<600000||Date.now()-GW.sobe<60000)return;GW.sobe=Date.now();GW.em=1;const n=S.gp,me=ME,s=S,r=await SV.call('es_guerra_pontos',{p_id:me.id,p_token:me.tok,p_n:n});GW.em=0;if(S!=s)return;if(r.ok){GW.erro=0;S.gp=Math.max(0,S.gp-n)}else if(r.erro=='semguilda')S.gp=0;else GW.erro=r.erro||'rede'}
+async function gwPega(f){if(!SV.on()||!ME||!ME.tok||Date.now()-GW.t<(f?1500:300000))return;GW.t=Date.now();const me=ME,r=await SV.call('es_guerra',{p_id:me.id,p_token:me.tok});if(ME!=me)return;if(r.erro||!Array.isArray(r.ranking)){if(!GW.d)GW.erro=r.erro||'rede';gRe();return}const a=GW.d?GW.d.premios.filter(p=>!p.usado).length:0,b=r.premios.filter(p=>!p.usado).length;GW.erro=0;GW.d=r;GW.fim=Date.now()+r.falta*1000;if(b>a){SFX.legend();big('Código da guerra!','#ffd84a');log('Você ganhou um código surpresa na guerra de guildas! Abra Amigos, aba Guerra.','epic')}gRe()}
+const gwCamp=id=>!!(GW.d&&GW.d.campea&&GW.d.campea.id==id);
+// ---------- prêmio: o servidor sorteia, o jogo entrega. Nunca é aura nem passe
+function gwDa(t,q){const nf=UI.nf,gem=n=>{S.gems+=n;return`${nf(n)} gemas`};
+ if(t=='gemas')return gem([500,750,1000,1500,2500][q%5]);
+ if(t=='ouro'){const n=(q%5+1)*200000*Math.max(1,Math.ceil(ST.lv/100));S.gold+=n;return`${nf(n)} de ouro`}
+ if(t=='nivel'){const a=lvOf(S.xp),n=5+q%11;if(a>=MAXLV)return gem(1500);gainXp(xpFor(Math.min(MAXLV,a+n))-S.xp);return`${n} níveis`}
+ if(t=='pet'){const L=['rat','frog','wolf','ghost','pbear'].filter(k=>!S.pets.includes(k));if(!L.length)return gem(1500);const k=L[q%L.length];S.pets.push(k);S.petl[k]=0;return`Mascote ${PETS[k].n}`}
+ if(t=='roupa'){const L=Object.keys(SKINS).filter(k=>k!='ouro'&&k!='dragao'&&!S.skins.includes(k)&&SKINS[k].p>=100);if(!L.length)return gem(1500);const k=L[q%L.length];S.skins.push(k);return`Roupa ${SKINS[k].n}`}
+ if(t=='arma'){const L=Object.keys(ITEMS).filter(i=>ITEMS[i].s=='arma'&&ITEMS[i].v&&ITEMS[i].v.includes(S.voc)&&ITEMS[i].lv<=ST.lv).sort((a,b)=>ITEMS[b].lv-ITEMS[a].lv),it={i:L[0],r:3,u:5+q%6};if(!L.length||S.bag.length>=bagCap())return gem(1000);give(it);return UI.name(it)}
+ const a=5+q%6;S.gems+=300;give({i:'xpot',q:a});give({i:'gem',q:20});return`Kit: 300 gemas, ${a} poções de experiência e 20 pedras de melhoria`}
+async function gwCod(c){c=c.trim().toUpperCase();if(!SV.on()||!ME||!ME.tok)return'Esse código só funciona no aplicativo, conectado ao servidor.';const s=S,r=await SV.call('es_premio',{p_id:ME.id,p_token:ME.tok,p_codigo:c});if(S!=s||!playing)return'';if(!r.tipo)return r.erro=='usado'?'Esse código já foi usado.':r.erro=='quem'?'Esse código da guerra é de outra conta. Só quem ganhou pode usar.':r.erro=='sessao'?'Entre na sua conta de novo para resgatar.':'O servidor não confirmou o código. Tente de novo daqui a pouco.';
+ const w=gwDa(r.tipo,num(r.sorte,0,999)|0);calc();dirty=1;await save(true);svT=0;svSave(true);SFX.legend();big(w+'!','#ffd84a');log(`Prêmio da guerra: ${w}!`,'epic');puffs(P.x,P.y,60,['#ffd84a','#fff','#c77dff'],2.6,2);GW.t=0;gwPega(1);return''}
+function gwTab(bd,re){gwPega(1);const li=UI.li,nf=UI.nf,g=minhaG();if(!GW.d){bd.append(el('p','',GW.erro?'A guerra de guildas ainda não está ligada no servidor, ou você está sem internet.':'Carregando...'));return}const D=GW.d,h=Math.max(0,GW.fim-Date.now())/3600000;
+ bd.append(el('p','tm',`Esta guerra acaba em ${h>=24?`${h/24|0} dias e ${h%24|0} horas`:h>=1?`${h|0} horas`:'menos de 1 hora'}`));
+ for(const p of D.premios.filter(p=>!p.usado)){const l=li('g_bag','Você ganhou um código surpresa!',p.codigo,'Usar agora',async()=>{const m=await gwCod(p.codigo);if(m){GD.av=m;re()}});l.classList.add('big','sol');bd.append(l)}
+ if(D.campea){const c=D.campea;bd.append(li(brasao(c.brasao,c.cor),`Campeã da semana passada: ${c.nome}`,`${nf(c.pts)} pontos. O nome dela aparece dourado no mapa`))}
+ bd.append(el('p','',`Cada monstro vale ${GWP.monstro} ponto, chefe vale ${GWP.chefe}, e vencer duelo ou PvP vale ${GWP.pvp}. Com o Bot ligado não conta. Vale a soma dos 5 melhores da guilda.`));
+ if(g){const f=(S.gp|0);bd.append(li('i_lsword',`Seus pontos: ${nf(D.eu)}`,(f?`Mais ${f} a caminho. `:'')+(D.eu<50?`Faça 50 para ganhar o prêmio se a guilda vencer`:'Você já garantiu o prêmio se a guilda vencer!')))}else bd.append(el('p','gav','Entre em uma guilda para participar.'));
+ bd.append(el('h3','','Placar'));D.ranking.forEach((q,i)=>{const l=li(brasao(q.brasao,q.cor),`${i+1}º ${q.nome}${g&&g[0]==q.id?' (sua)':''}`,`${nf(q.pts)} pontos${q.pts<500?`. Faltam ${500-q.pts} para o mínimo`:''}`);bd.append(l)});if(!D.ranking.length)bd.append(el('p','','Ninguém pontuou ainda. Comece a caçar!'));
+ bd.append(el('p','','No fim do domingo, a guilda em 1º com 500 pontos ou mais vence. Cada membro que fez 50 pontos ganha um código com um prêmio surpresa: gemas, ouro, níveis, arma lendária, mascote, roupa ou um kit.'))}
+setInterval(()=>{if(playing&&S){gwSobe();if(minhaG())gwPega()}},5000);
