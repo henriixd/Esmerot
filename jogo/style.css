@@ -249,3 +249,11 @@ html:not(.cel) #bbot{display:none!important}
 .deit #hot button:nth-child(13){right:115px;bottom:200px}
 @media(max-width:740px){.deit #nav,.deit.chat #nav{right:242px}.deit #nav .btn{width:38px}.deit #cdir #tr .btn{width:36px}.deit #cdir #mini{width:70px;height:70px}.deit #cesq{width:150px}}
 .deit #eq{grid-template-columns:repeat(8,1fr);gap:2px}.deit #eq .slot small{font-size:11px}.deit #bag{grid-template-columns:repeat(6,1fr)}.deit .slot .ic{zoom:1}.deit .side{width:min(400px,60vw)!important}
+
+/* amigos e guildas */
+.bras{width:40px;height:44px;flex:none;display:grid;place-items:center;background:var(--g);clip-path:polygon(0 0,100% 0,100% 62%,50% 100%,0 62%);box-shadow:inset 0 0 0 3px #0005}.gcab{display:flex;gap:10px;align-items:center;margin:4px 0 8px}.gcab .bras{zoom:1.5}.gcab h3{margin:0}.gcab input{flex:1;min-width:0}
+.ggr{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:6px}.ggr .btn{min-height:44px;padding:0;display:grid;place-items:center;min-width:0}.ggr .on{outline:3px solid #ffcf4a;outline-offset:-3px}.ggr.cor .btn{min-height:32px}
+#gchat{height:120px;overflow-y:auto;padding:6px;font-size:18px;overflow-wrap:anywhere}#gchat b{color:#d9a6ff}.gform{display:flex;gap:5px;margin:5px 0 8px}.gform input{flex:1;min-width:0}.gon small{color:#7de03a}.gav{color:#ff9a7a}#log .guil{color:#d9a6ff}#lkj{width:100%;box-sizing:border-box;font-size:18px;resize:none}
+@media(min-width:761px) and (pointer:fine),(min-width:761px) and (min-height:501px){#right #tr{grid-template-columns:repeat(12,1fr)}#right #tr .btn{grid-column:span 3;font-size:18px}#right #tr #bst,#right #tr #bms,#right #tr #bmg{grid-column:span 4}#right #tr #bshop{grid-column:1/-1}}
+.cel:not(.deit) #cdir #tr .btn:last-child{grid-column:1/-1;height:30px;min-height:30px;padding-bottom:2px}.cel:not(.deit) #cdir #tr .btn:last-child::before{display:none}.cel:not(.deit) #combo{top:246px}
+.deit #nav,.deit.chat #nav{right:306px}@media(max-width:740px){.deit #nav,.deit.chat #nav{right:281px}.deit #nav .btn{width:36px}}

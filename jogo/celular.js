@@ -5,7 +5,7 @@ const ce=mk('div','cesq'),cd=mk('div','cdir'),nav=mk('div','nav'),hw=mk('div','h
 const nn=el('span'),nl=el('b');nm.append(nn,nl);const an=el('b'),ab=el('div','bar'),ai=el('i'),ax=el('div');ab.style.setProperty('--c','#d2302a');ab.append(ai);ax.append(an,ab);al.hidden=true;fc.width=104;fc.height=96;fc.onclick=()=>UI.stat?UI.stat():$('#bst').click();ch.setAttribute('aria-label','Conversar');
 hot.before(hw);hw.append(hot,ch);bot.append(nav);st.append(ce,cd);$('#tl').prepend(fc,nm);
 for(const[s,t]of[['left','Painel'],['right','Mochila']]){const h=el('div','sh',t),x=el('button','btn','X');x.setAttribute('aria-label','Fechar');x.onclick=()=>$('#'+s).classList.remove('open');h.append(x);$('#'+s).prepend(h)}
-for(const[e,k]of[[mo,'g_bag'],[pa,'i_sh3'],[$('#bst'),'i_h5'],[$('#bmg'),'i_bk3'],[$('#bms'),'i_scroll'],[$('#bshop'),'i_gema'],[$('#chase'),'g_goto_target'],[$('#mute'),'g_horn'],[$('#help'),'g_lookup_help'],[ch,'g_keyboard'],[$('#atk'),'i_lsword'],[$('#esq'),'i_boots3'],[$('#bvoar'),'z_flight' in ATLAS?'z_flight':'z_swiftness']])icone(e,k);
+for(const[e,k]of[[mo,'g_bag'],[pa,'i_sh3'],[$('#bst'),'i_h5'],[$('#bmg'),'i_bk3'],[$('#bms'),'i_scroll'],[$('#bshop'),'i_gema'],[$('#chase'),'g_goto_target'],[$('#ami'),'g_amigos'],[$('#mute'),'g_horn'],[$('#help'),'g_lookup_help'],[ch,'g_keyboard'],[$('#atk'),'i_lsword'],[$('#esq'),'i_boots3'],[$('#bvoar'),'z_flight' in ATLAS?'z_flight':'z_swiftness']])icone(e,k);
 const mc=mini.onclick;mini.onclick=e=>H.classList.contains('cel')?$('#zm').click():mc.call(mini,e);
 ch.onclick=()=>{const o=H.classList.toggle('chat');ch.classList.toggle('on',o);$('#log').scrollTop=1e6;resize()};
 let era=null;function arruma(){const c=MQ.matches,d=c&&innerWidth>innerHeight;H.classList.toggle('cel',c);H.classList.toggle('deit',d);
