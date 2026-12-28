@@ -215,3 +215,37 @@ b,h2,h3,.row b{font-weight:400}
 .cel #act .btn,.cel #esq,.cel #bvoar,.cel #bvoar.on{background:#14120f80;border:3px solid #8b8577;opacity:.85}.cel #act .btn:active,.cel #esq:active,.cel #bvoar.on{border-color:#d99a2b;opacity:1}.cel #esq.off{background:linear-gradient(0deg,#000a var(--f,0%),transparent var(--f,0%)),#14120f80}
 /* no computador o Bot não tem botão: liga na tecla ' */
 html:not(.cel) #bbot{display:none!important}
+
+/* ---------- celular deitado: nada no meio da tela. Magias em leque em volta do Atacar ---------- */
+.deit #bot{width:auto;left:0;right:0;bottom:0;height:0;padding:0;border:0;background:none;pointer-events:none;overflow:visible}.deit #bot>*{pointer-events:auto}
+.deit #hotw{display:contents}
+.deit #hot button,.deit #cchat{position:fixed;width:42px;height:42px;border-radius:50%;background:#14120f73;border:2px solid #8b8577;box-shadow:none;opacity:.92}
+.deit #hot button:active{border-color:#ffcf4a;opacity:1}.deit #hot button:not(:has(.ic)){display:none}.deit #hot button .ic{border-radius:50%;zoom:.94}.deit #hot em{right:5px;bottom:0;font-size:15px}.deit #hot .h2{border-color:#a07a3a}
+.deit #act{right:10px;bottom:10px}.deit #act .btn{width:84px;height:84px}
+.deit #esq{width:46px;min-width:46px;height:46px;font-size:0}.deit #esq::before{zoom:.95}
+.deit #bvoar{left:172px;right:auto;bottom:12px;width:56px;min-width:56px;height:56px;font-size:12px}.deit #bvoar::before{margin-bottom:-4px}
+.deit #lvb{position:fixed;left:50%;margin:0 0 0 -110px;width:220px;bottom:3px;height:13px;opacity:.85}.deit #lvb b{font-size:12px;line-height:11px;white-space:nowrap}
+.deit #log,.deit #cf{display:none}.deit.chat #log,.deit.chat #cf{position:fixed;left:50%;margin-left:-160px;width:320px}.deit.chat #log{display:block;height:92px;bottom:56px;background:#1d1b18e6}.deit.chat #cf{display:flex;bottom:19px}
+.deit #cchat{left:calc(50% - 21px);bottom:20px;width:38px;height:34px;border-radius:6px;opacity:.75}.deit.chat #cchat{left:calc(50% + 166px);bottom:19px}
+.deit #cdir{width:auto;display:flex!important;flex-direction:row-reverse;align-items:flex-start;gap:4px}.deit #cdir #mini{width:78px;height:78px;flex:none}
+.deit #cdir #tr{display:flex;gap:3px}.deit #cdir #tr .btn{width:40px;height:40px;min-height:40px;font-size:11px;opacity:.9}
+.deit #nav,.deit.chat #nav{display:flex;left:auto;right:263px;top:6px;gap:3px;margin:0}.deit #nav .btn{width:44px;min-height:40px;height:40px;font-size:11px;opacity:.9}.deit #nav .btn::before{margin:0 calc(50% - 16px) -8px}.deit #ptn,.deit #gemn{font-size:11px;padding:0 2px;right:0;top:0}
+.deit #cesq{width:176px;gap:3px}.deit #tl{min-height:52px;padding:3px 4px 3px 54px}.deit #cface{width:44px;height:41px;left:4px;top:4px}.deit #cnome{font-size:15px}.deit #tl .bar{height:13px;margin-top:2px}.deit #tl .bar b{font-size:13px;line-height:11px}
+.deit #grp{width:120px}.deit #obj,.deit #omun,.deit #grp #zone .btn,.deit #grp #bbot{min-height:26px;font-size:14px}
+.deit #combo{top:92px;right:14px}.deit #combo b{font-size:30px}.deit #combo i{font-size:14px}
+.deit #esq{right:121px;bottom:35px}
+.deit #hot button:nth-child(1){right:109px;bottom:82px}
+.deit #hot button:nth-child(2){right:76px;bottom:113px}
+.deit #hot button:nth-child(3){right:32px;bottom:123px}
+.deit #hot button:nth-child(7){right:171px;bottom:36px}
+.deit #hot button:nth-child(8){right:163px;bottom:80px}
+.deit #hot button:nth-child(4){right:142px;bottom:118px}
+.deit #hot button:nth-child(5){right:110px;bottom:148px}
+.deit #hot button:nth-child(6){right:69px;bottom:166px}
+.deit #hot button:nth-child(9){right:217px;bottom:60px}
+.deit #hot button:nth-child(10){right:206px;bottom:103px}
+.deit #hot button:nth-child(11){right:184px;bottom:143px}
+.deit #hot button:nth-child(12){right:153px;bottom:176px}
+.deit #hot button:nth-child(13){right:115px;bottom:200px}
+@media(max-width:740px){.deit #nav,.deit.chat #nav{right:242px}.deit #nav .btn{width:38px}.deit #cdir #tr .btn{width:36px}.deit #cdir #mini{width:70px;height:70px}.deit #cesq{width:150px}}
+.deit #eq{grid-template-columns:repeat(8,1fr);gap:2px}.deit #eq .slot small{font-size:11px}.deit #bag{grid-template-columns:repeat(6,1fr)}.deit .slot .ic{zoom:1}.deit .side{width:min(400px,60vw)!important}
