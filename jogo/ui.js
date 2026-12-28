@@ -104,6 +104,7 @@ const cvs=()=>{const c=el('canvas');c.width=PW*DX;c.height=PH*DX;return c},prev=
 const vc=VOC.map((v,i)=>{const b=el('button','btn voc'),c=cvs();b.type='button';b.append(c,el('span','',v.n));b.onclick=()=>{voc=i;pick();visNova()};$('#vocs').append(b);return[b,c]});
 const pick=()=>{vc.forEach(([b],i)=>b.classList.toggle('on',i==voc));$('#vd').textContent=VOC[voc].d};pick();
 const visNova=()=>visCtl($('#vis'),()=>({rc:rcN,sex,hair,voc}),v=>{rcN=v.rc;sex=v.sex;hair=v.hair},true);visNova();
+const telaIni=()=>T_.style.setProperty('--tz',Math.max(.7,Math.min(2,(innerWidth-24)/1150,(innerHeight-(innerHeight*.09+46))/650)).toFixed(3));telaIni();addEventListener('resize',telaIni);
 const view=k=>{for(const q of['accs','login','bring','create'])$('#'+q).hidden=q!=k};
 function home(){prev.length=0;const l=$('#alist');l.replaceChildren();const add=(n,v,lv,sub,fn)=>{const b=el('button','btn ac'),c=cvs(),d=el('div','',n);b.type='button';d.append(el('small','',sub||`${VOC[v].n}, nível ${lv}`));b.append(c,d);b.onclick=fn;prev.push([c,v]);l.append(b)};
  const o=legacy();if(o&&!ACC[accId(o.n)])add(o.n,o.voc,0,`${VOC[o.voc].n}, nível ${lvOf(o.xp)}. Crie uma senha para proteger`,()=>ask({n:o.n,old:o}));

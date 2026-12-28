@@ -138,3 +138,14 @@ b,h2,h3,.row b{font-weight:400}
 
 .vocs{grid-template-columns:repeat(5,1fr);gap:4px}.voc{font-size:16px!important;padding:4px 0;overflow:hidden}.voc canvas{width:100%!important;max-width:84px;height:auto!important}@media(max-width:760px){.voc{font-size:14px!important}}
 .retrato{display:block;margin:2px auto 6px;width:156px;height:132px;image-rendering:pixelated;background:#1b1713;border:2px solid #000;box-shadow:inset 0 0 0 2px #6d5f49}
+
+/* tela inicial grande no computador: cresce junto com a janela */
+@media(min-width:861px){#title .box,#title #net,#title #bapp,#title #bduo{zoom:var(--tz,1)}
+#title #accs,#title #login,#title #bring{width:min(560px,calc(92vw / var(--tz,1)))}#title #accs .go,#title #login .go{font-size:32px;min-height:70px}#title #accs .ac{font-size:26px}#title #accs .ac small{font-size:20px}#title .box .f{height:58px;font-size:26px}#title .box .btn{font-size:22px;min-height:50px}
+#title:has(#create:not([hidden])){align-items:center;padding:10px;justify-content:center;gap:8px}#title:has(#create:not([hidden])) h1{margin:0!important;font-size:clamp(48px,9vh,110px)}
+#title:has(#create:not([hidden])) #bapp,#title:has(#create:not([hidden])) #bduo{display:none}#title:has(#create:not([hidden])) #net{text-align:center;width:auto}
+#title #create:not([hidden]){width:1120px;max-width:none;display:grid;grid-template-columns:600px 1fr;column-gap:16px;row-gap:10px;padding:14px;align-items:start;grid-auto-rows:min-content}
+#create>*{grid-column:1}#create #vis{grid-column:2;grid-row:1/span 7}#create #ce:empty{display:none}
+#create .vocs{gap:6px}#create .voc{font-size:21px!important;min-height:0}#create .voc canvas{max-width:none;width:112px!important;margin:-8px 0 -2px}#create #vd{font-size:23px;min-height:28px}
+#create .opts input{height:56px;font-size:25px}#title #create .go{font-size:32px;min-height:74px}
+#create .vrow .btn{font-size:23px;min-height:54px}#create .vrow{gap:7px;margin-bottom:7px}#create .vdesc{font-size:20px;min-height:50px;margin:0 0 8px}#create .retrato{width:338px;height:286px;margin:0 auto 9px}}
