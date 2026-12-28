@@ -29,7 +29,7 @@ function learn(k){if(S.sec.includes(k)){log('Você já conhece essa habilidade. 
 const inTiles=(tl)=>{const h=new Set(tl.map(a=>I(a[0],a[1]))),r=regOf(P.x,P.y);return[...MB,...(S.pvp?Object.values(peers).filter(p=>!pvpNo(p)):[])].filter(q=>!q.dead&&q.reg==r&&h.has(I(q.x,q.y)))};
 function healMe(h){h=Math.round(h);if(!(h>0)||S.hp<=0)return;S.hp=Math.min(ST.hp,S.hp+h);float(P.x,P.y,'+'+h,'#6dff7a');dirty=1}
 function cast(i){if(!playing||S.hp<=0)return;const t=now();if(i==6||i==7)return quick(i==6?'hp':'mp');
- const st=i==5,dr=st&&(S.skin=='ouro'?SOLPOW:soproDe()||(S.skin=='dragao'?BREATH:null));if(st&&!dr&&!STAFF[ST.el])return log('Equipe uma arma mágica para usar o poder dela.','warn');
+ const st=i==5,dr=st&&(S.skin=='ouro'?SOLPOW:soproDe()||skPw());if(st&&!dr&&!STAFF[ST.el])return log('Equipe uma arma mágica para usar o poder dela.','warn');
  let s=dr?{...dr,id:'st',lv:1,m:20+ST.lv,cd:5000}:st?{...STAFF[ST.el],id:'st',el:ST.el,lv:1,m:25+ST.lv,cd:5000}:slotHab(i);if(!s)return magWin(i<5?i:i-3);if(S.rc[0]==7&&!dr&&s.r&&!['heal','bigheal'].includes(s.t))s=s.r==1&&s.t=='strike'?{...s,r:2}:{...s,r:s.r+(s.r<8?1:0)};
  if(!st&&!knows(s))return log(`${s.n} libera no nível ${s.lv}.`,'warn');const ck=s.id;if((P.cd[ck]||0)>t)return;const mana=manaOf(s);if(S.mp<mana){SFX.no();return log('Mana insuficiente.','warn')}
  const me=ME,el_=s.el||'terra',go=(ms,f)=>setTimeout(()=>{if(playing&&ME==me&&S.hp>0)f()},ms),hitAll=(tl,k)=>{const l=inTiles(tl);let d=0;for(const q of l){const v=sdmg(k);d+=v;dmgMob(q,v,el_)}if(l[0]&&!target&&!l[0].dead)setTarget(l[0]);return d},fxAt=(k,x,y,u,v,r=0)=>{playFx(k,x,y,u,v,el_,r);ring('e',[k,x,y,u,v,el_,r])};
