@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=62;
+const VERSAO=63;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -183,13 +183,20 @@ const MOVE={};for(const[t,l]of[['i','roach spider redb tara wspi orbs scor escor
 const SKINS={
  monge:{n:'Monge Azul',p:35,k:'k_monge',r:1},ninja:{n:'Ninja da Noite',p:40,k:'k_ninja',h:'kh_ninja',l:'kl_ninja',c:'cl_black'},bobo:{n:'Bobo da Corte',p:45,k:'k_bobo',h:'kh_bobo'},pirata:{n:'Pirata do Mar Azul',p:50,k:'k_pirata',h:'kh_pirata'},
  real:{n:'Nobreza Real',p:80,k:'k_real',h:'kh_real',c:'cl_red',r:1},fant:{n:'Espírito da Neve',p:100,k:'k_fant',h:'kh_fant',c:'cl_white',r:1},gelo:{n:'Paladino de Gelo',p:150,k:'k_gelo',h:'kh_gelo',c:'cl_blue'},sol:{n:'Guardião Solar',p:220,k:'k_sol',h:'kh_sol',c:'cl_yellow'},roxo:{n:'Dracônico Sombrio',p:300,k:'k_roxo',h:'kh_roxo',c:'cl_magenta'},
- punho:{n:'Punho Dracônico',job:1,p:400,k:'kj_monk',as:1.3,b:{hp:15,dmg:10,arm:10,spd:20}},
- couraca:{n:'Couraça de Escamas',job:1,p:600,k:'kj_knight',b:{hp:45,dmg:10,arm:70,spd:0}},
- zelote:{n:'Zelote da Vida',job:1,p:900,k:'kj_zealot',ex:{re:.012},b:{hp:35,dmg:15,arm:25,spd:0}},
- rito:{n:'Manto do Rito Verde',job:1,p:1200,k:'kj_caller',ex:{xp:.25,ouro:.25},b:{hp:20,dmg:20,arm:15,spd:10}},
- forma:{n:'Mutante Arcano',job:1,p:1600,k:'kj_shifter',b:{hp:20,dmg:30,arm:15,spd:35,crit:12}},
- aniq:{n:'Aniquilador',job:1,p:2500,k:'kj_annihilator',pw:{n:'Orbe Aniquilador',ic:'z_orb_of_destruction',t:'chain',r:7,h:6,k:2.8,el:'energia'},b:{hp:30,dmg:45,arm:25,spd:10,mp:50}},
- incen:{n:'Incendiário',job:1,p:3500,k:'kj_scorcher',pw:{n:'Mãos em Chamas',ic:'z_inner_flame',t:'area',r:4,k:3.4,el:'fogo'},b:{hp:40,dmg:52,arm:35,spd:15,crit:6}},
+ punho:{n:'Punho Dracônico',job:1,p:40,k:'kj_monk',as:1.3,b:{hp:15,dmg:10,arm:10,spd:20}},
+ couraca:{n:'Couraça de Escamas',job:1,p:60,k:'kj_knight',b:{hp:45,dmg:10,arm:70,spd:0}},
+ zelote:{n:'Zelote da Vida',job:1,p:80,k:'kj_zealot',ex:{re:.012},b:{hp:35,dmg:15,arm:25,spd:0}},
+ rito:{n:'Manto do Rito Verde',job:1,p:100,k:'kj_caller',ex:{xp:.25,ouro:.25},b:{hp:20,dmg:20,arm:15,spd:10}},
+ forma:{n:'Mutante Arcano',job:1,p:120,k:'kj_shifter',b:{hp:20,dmg:30,arm:15,spd:35,crit:12}},
+ aniq:{n:'Aniquilador',job:1,p:150,k:'kj_annihilator',pw:{n:'Orbe Aniquilador',ic:'z_orb_of_destruction',t:'chain',r:7,h:6,k:2.8,el:'energia'},b:{hp:30,dmg:45,arm:25,spd:10,mp:50}},
+ incen:{n:'Incendiário',job:1,p:200,k:'kj_scorcher',pw:{n:'Mãos em Chamas',ic:'z_inner_flame',t:'area',r:4,k:3.4,el:'fogo'},b:{hp:40,dmg:52,arm:35,spd:15,crit:6}},
+ punho2:{n:'Mestre do Vento',job:1,p:50,k:'kj2_monk',as:1.35,b:{hp:20,dmg:15,arm:10,spd:25}},
+ cavd:{n:'Cavaleiro Dracônico',job:1,p:80,k:'kj2_knight',b:{hp:55,dmg:15,arm:80,spd:0}},
+ sacer:{n:'Sacerdote do Dragão Azul',job:1,p:100,k:'kj2_zealot',ex:{re:.015},b:{hp:45,dmg:20,arm:30,spd:5,mp:25}},
+ cacat:{n:'Caçador de Tesouros',job:1,p:130,k:'kj2_caller',ex:{xp:.35,ouro:.35},b:{hp:25,dmg:25,arm:20,spd:15}},
+ metam:{n:'Metamorfo Astral',job:1,p:150,k:'kj2_shifter',b:{hp:25,dmg:38,arm:20,spd:40,crit:15}},
+ arquim:{n:'Arquimago Esmeralda',job:1,p:200,k:'kj2_annihilator',pw:{n:'Orbe Esmeralda',ic:'z_orb_of_destruction',t:'chain',r:7,h:7,k:3,el:'terra'},b:{hp:35,dmg:50,arm:30,spd:10,mp:60}},
+ vulcao:{n:'Senhor do Vulcão',job:1,p:250,k:'kj2_scorcher',pw:{n:'Erupção',ic:'z_inner_flame',t:'area',r:5,k:3.6,el:'fogo'},b:{hp:45,dmg:56,arm:40,spd:15,crit:8}},
  dragao:{n:'Imperador Dragão',voa:1,p:5000,k:'k_drag',h:'kh_drag',c:'kw_drag',b:{hp:60,dmg:60,arm:50,spd:25},aura:1},
  ouro:{n:'Armadura do Rei Sol',voa:1,p:10000,k:'k_ouro',h:'kh_ouro',l:'kl_ouro',f:'kb_ouro',c:'kw_ouro',b:{hp:900,dmg:500,arm:150,spd:20},run:.9,as:2.5,size:1.25,gold:1}};
 const BREATH3={n:'Sopro Triplo',i:'breath',t:'wave',r:9,k:7.5,el:'fogo'},PODER={14:{n:'Noite Eterna',ic:'z_darkness',t:'area',r:5,k:4.4,el:'sombra',ult:1},15:{n:'Sopro da Morte',ic:'z_corpse_rot',i:'poison',t:'wave',r:8,k:4.8,el:'sombra'},16:{n:'Tempestade Viva',ic:'z_tornado',t:'chain',r:7,h:8,k:3.2,el:'energia'},17:{n:'Terremoto Gigante',ic:'z_shatter',t:'area',r:5,k:4.4,el:'terra',ult:1},18:{n:'Luz Divina',ic:'z_dazzling_spray',t:'reap',r:5,k:4,el:'sol'},19:{n:'Mil Foguetes',ic:'z_fireball',t:'multi',r:8,h:10,k:1.1,el:'fogo'},20:{n:'Raio do Titã',ic:'z_chain_lightning',t:'chain',r:7,h:7,k:3.6,el:'energia'},21:{n:'Tempestade do Deserto',ic:'z_sandblast',t:'rain',r:3,h:7,k:1.5,el:'terra'},22:{n:'Tsunami',ic:'z_ozocubus_refrigeration',t:'wave',r:8,k:4.8,el:'gelo'},23:{n:'Raízes do Mundo',ic:'z_summon_forest',t:'reap',r:5,k:4,el:'terra'}},skPw=()=>S.skin=='dragao'?BREATH:SKINS[S.skin]&&SKINS[S.skin].pw||null,soproDe=()=>S&&S.rc?S.rc[0]==7?BREATH3:S.rc[0]==3?BREATH:PODER[S.rc[0]]||null:null;
