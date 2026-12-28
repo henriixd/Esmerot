@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=31;
+const VERSAO=32;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -241,3 +241,8 @@ const evo2De=r=>r==3?7:EVO2[EVO1.indexOf(r)],evo1De=r=>r==7?3:EVO1[EVO2.indexOf(
 const FORMA={8:{k:'sombra',ty:'f',tam:1.2},9:{k:'lich',ty:'r',tam:1.2,p:[10,8,12,12],h:[[14.5,3,8]]},10:{k:'tigre',ty:'r',tam:1.25,p:[9,8,14,12],h:[[15.5,3,9]],mao:[5,17]},11:{k:'ogro',ty:'h',tam:1.35,p:[9,9,14,12],h:[[16,3,10]],mao:[4,17]},12:{k:'anjo',ty:'anjo',tam:1.25,p:[10,8,12,13],h:[[16,3,9]],mao:[7,17]},13:{k:'robo',ty:'h',tam:1.3,p:[9,8,13,11],h:[[16,3,9]],mao:[5,12]},
  14:{k:'reisombra',ty:'f',tam:1.75},15:{k:'ossos',ty:'drg',tam:1.85},16:{k:'trovao',ty:'h',tam:1.75},17:{k:'ogro2',ty:'h',tam:1.85,p:[9,9,14,12],h:[[12.3,3.5,8],[19.6,3.5,8]],mao:[4,17]},18:{k:'arcanjo',ty:'anjo',tam:1.7,p:[9,8,14,13],h:[[16,3,9]],mao:[7,17]},19:{k:'ferro',ty:'h',tam:1.85,p:[8,8,16,12],h:[[14.5,3,10]],mao:[3,20]},20:{k:'tita',ty:'h',tam:1.85,p:[9,9,14,12],h:[[15,3.5,10]]},21:{k:'esfinge',ty:'b',tam:1.75},23:{k:'arvore',ty:'h',tam:1.85}};
 RACAS[22].tam=1.65;const tamR=a=>a==7?2.25:a==3?1.5:a==4||a==5?1.14:FORMA[a]?FORMA[a].tam:RACAS[a].tam||1;
+
+// aparência escolhida ao criar o personagem
+const CABCOR=[['Natural',null],['Preto',['#0c0c12','#2c2c38','#5a5a6c']],['Castanho',['#2c1406','#6b3a16','#a8672e']],['Loiro',['#8a5a10','#e0b030','#fff0a0']],['Ruivo',['#6a1c04','#c8481a','#ff9a5a']],['Branco',['#8890a0','#d8dce8','#ffffff']],['Azul',['#0c2a80','#2f78f0','#9fd4ff']],['Verde',['#0c5020','#2fb050','#a0ffb0']],['Rosa',['#8a1c5a','#f05aa8','#ffc0e0']],['Roxo',['#3a1080','#8a4af0','#d0a8ff']],['Vermelho',['#600808','#d02020','#ff8070']],['Turquesa',['#066060','#16c0b0','#a8fff0']]];
+const PELES=[['Clara'],['Bem clara',[1.04,1.14,1.2]],['Bronzeada',[.88,.82,.74]],['Morena',[.7,.62,.54]],['Negra',[.47,.4,.36]]];
+const ROSTOS=[['Normal'],['Olhos azuis',{olho:'#1c5cf0'}],['Olhos verdes',{olho:'#0c9a3a'}],['Olhos vermelhos',{olho:'#e01010'}],['Sorriso',{pts:[[15,7,'#a02828'],[16,7,'#a02828']]}],['Bigode',{barba:[[14,7],[15,7],[16,7]]}],['Barba',{barba:[[14,7],[15,7],[16,7],[17,7],[14,8],[15,8],[16,8],[17,8]]}],['Barbão',{barba:[[14,7],[15,7],[16,7],[17,7],[14,8],[15,8],[16,8],[17,8],[14,9],[15,9],[16,9],[15,10],[16,10]]}],['Cicatriz',{pts:[[17,5,'#b02020'],[17,6,'#b02020'],[17,7,'#b02020']]}],['Pintura de guerra',{pts:[[14,7,'#e02020'],[17,7,'#e02020'],[15,5,'#e02020'],[16,5,'#e02020']]}],['Óculos',{pts:[[14,6,'#101018'],[15,6,'#8fd8ff'],[16,6,'#101018'],[17,6,'#8fd8ff']]}],['Tapa-olho',{pts:[[16,6,'#08080c'],[17,6,'#08080c'],[17,5,'#08080c'],[15,5,'#08080c'],[14,4,'#08080c']]}]];
