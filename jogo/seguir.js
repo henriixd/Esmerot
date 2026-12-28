@@ -4,7 +4,7 @@ const SEG={on:false,t:0,id:'',falha:0},TOQUE=matchMedia('(pointer:coarse)').matc
 // para onde ir: missão pronta, missão de caça, história ou treino
 function segAlvo(){const act=Object.keys(S.task).filter(i=>MISSI[i]),br=NPC.find(n=>n.t=='task');if(act.some(i=>S.task[i]>=MISSI[i].q))return{n:br.n,x:br.x,y:br.y,fim:'Missão pronta! Fale com a Capitã Bruna para receber o prêmio.',npc:br};
  if(lvOf(S.xp)>=EVONV&&!S.evoN&&!RACAS[S.rc[0]].evo||lvOf(S.xp)>=EVONV2&&!S.evoN2&&RACAS[S.rc[0]].evo==1){const m=NPC.find(n=>n.t=='evo');return{n:m.n,x:m.x,y:m.y,fim:'Este é o Mestre Aurion. Ele cuida das evoluções.',npc:m}}
- const c=act.filter(i=>S.task[i]<MISSI[i].q).map(i=>MISSI[i].k);if(c.length)return{k:c,fim:'Chegamos! Aqui ficam os monstros da sua missão.'};
+ const c=act.filter(i=>S.task[i]<MISSI[i].q).flatMap(i=>missK(MISSI[i]));if(c.length)return{k:c,fim:'Chegamos! Aqui ficam os monstros da sua missão.'};
  const F=hFase(),h=hProx(),b=F==1?CHAVE:F==2?FINAL:h&&h[0];if(b&&F<3&&ST.lv>=MON[b].lv*.8)return{k:[b],fim:`Chegamos! ${MON[b].n} está logo ali. Prepare as poções!`};
  let top=null;for(const m of MB){const M=MON[m.k];if(!M.boss&&M.lv<=ST.lv*1.05+1&&(!top||M.lv>MON[top].lv))top=m.k}return{k:[top],fim:`Chegamos! Treine com ${MON[top].n} para ficar mais forte.`,tr:1}}
 // caminho pelo mundo inteiro, passando pelas entradas das masmorras
@@ -24,4 +24,4 @@ $('#chase').onclick=()=>seguir();setInterval(()=>{try{segTick()}catch(e){console
 function atacar(){if(!playing||S.hp<=0)return;SEG.on&&seguir(false);P.atkT=now();if(P.voa&&target&&target.dead)target=null;if(!target||target.dead||target.reg!=regOf(P.x,P.y)||dist(target,P)>9){const l=MB.filter(m=>!m.dead&&m.reg==regOf(P.x,P.y)&&dist(m,P)<=9).sort((a,b)=>dist(a,P)-dist(b,P)||a.hp-b.hp),v=l.find(m=>los(P.x,P.y,m.x,m.y))||l[0];if(!v)return log('Nenhum monstro por perto.','warn');setTarget(v)}P.solto=0;if(dist(P,target)>ST.rng)log(`${target.isP?target.n:MON[target.k].n} está longe. Chegue mais perto para bater.`,'warn');if(!safe(P))botCast(1)}
 $('#atk').onclick=atacar;
 // apanhando ou no meio da briga: mira sozinho no mais perto, mas só vai atrás se você mandou atacar
-if(TOQUE)setInterval(()=>{if(!playing||!S||S.hp<=0||S.botOn||SEG.on||target&&!target.dead||safe(P))return;const t=now(),br=t-(P.atkT||-1e5)<6000;if(!br&&t-(P.flash||-1e5)>2500)return;const m=nearest(br?5:2);if(m){setTarget(m);if(!br)P.solto=1;else P.atkT=t}},250);
+setInterval(()=>{if(!playing||!S||S.hp<=0||S.botOn||SEG.on||target&&!target.dead||safe(P))return;const t=now(),br=t-(P.atkT||-1e5)<6000;if(!br&&t-(P.flash||-1e5)>2500)return;const m=nearest(br?5:2);if(m){setTarget(m);if(!br)P.solto=1;else P.atkT=t}},250);
