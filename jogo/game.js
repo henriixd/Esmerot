@@ -27,7 +27,7 @@ function newSave(n,voc,sex,hair,rc){const s={v:1,n,voc,sex,hair,rc:okRc(rc),xp:0
  VOC[voc].start.forEach(k=>s.eq[ITEMS[k].s]={i:k,r:0,u:0});S=s;const st=calc();s.hp=st.hp;s.mp=st.mp;return s}
 const iv=(it,k)=>{const b=ITEMS[it.i][k]||0;return b?Math.max(b,Math.round(b*RAR[it.r||0].m*(1+(it.u||0)*.06))):0};
 // vida, mana, dano, armadura e tempo do passo de cada raça
-const RBON=[[1,1,1,1,1],[1,1.25,1.15,1,1],[1.1,1,1.05,1,1],[1.2,1,1.2,1,1],[1.35,1,1.15,1.2,1],[1.1,1,1.15,1,.77],[1.2,1.2,1,1,1],[1.7,1.2,1.7,1.35,1]];
+const RBON=[[1,1,1,1,1],[1,1.25,1.15,1,1],[1.1,1,1.05,1,1],[1.2,1,1.2,1,1],[1.35,1,1.15,1.2,1],[1.1,1,1.15,1,.77],[1.2,1.2,1,1,1],[1.7,1.2,2.5,1.35,1]];
 let ST={};
 // sereia nada: água rasa e funda viram caminho
 const naAgua=o=>{const g=G[I(o.x,o.y)];return g==6||g==14},passa=(x,y)=>{if(!blockedT(x,y))return true;if(!S||!S.rc||S.rc[0]!=1||x<1||y<1||x>=W-1||y>=H-1)return false;const g=G[I(x,y)],o=O[I(x,y)];return(g==6||g==14)&&!(o&&OB[o].b)};
@@ -35,7 +35,7 @@ function calc(){const l=lvOf(S.xp),v=VOC[S.voc],s={lv:l,hp:150+v.hp*(l-1),mp:60+
  for(const k in S.eq){const it=S.eq[k];if(!it)continue;for(const a of['hp','mp','atk','def','arm','ml','crit','spd'])s[a]+=iv(it,a);if(it.r>=2)s.hp+=it.r*ITEMS[it.i].lv;if(k=='arma'){s.rng=ITEMS[it.i].rng||1;s.el=ITEMS[it.i].el||'fisico'}}
  const pt=S.pt||{};s.hp+=(pt.v||0)*5;s.mp+=(pt.i||0)*10;s.arm+=Math.round((pt.d||0)*.3);s.crit=Math.round((s.crit+Math.min(25,Math.sqrt(pt.a||0)*.9))*10)/10;s.spd+=Math.min(30,Math.sqrt(pt.a||0)*1.2);s.fo=(pt.f||0)*.35;s.in=(pt.i||0)*.45+(pt.f||0)*.2;
  const K=S.skin&&SKINS[S.skin]&&SKINS[S.skin].b;s.dmg=1;if(K){s.hp=Math.round(s.hp*(1+K.hp/100));s.arm=Math.round((s.arm+5)*(1+K.arm/100));s.spd+=K.spd;s.dmg=1+K.dmg/100}
- s.step=clamp(245-l*.8-s.spd*1.5,140,245)*(P.buff.spd>now()?.68:1)*(K?SKINS[S.skin].run||1:1);s.as=K&&SKINS[S.skin].as||1;const ra=S.rc?S.rc[0]:0;const B=RBON[ra];s.hp*=B[0];s.mp=Math.round(s.mp*B[1]);s.dmg*=B[2];s.arm=Math.round(s.arm*B[3]);s.step*=B[4];if(ra==1&&naAgua(P))s.step*=.6;s.hp=Math.round(s.hp*(1+petB('hp')));s.dmg*=1+petB('dmg');s.step*=1-petB('vel');return ST=s}
+ s.step=clamp(245-l*.8-s.spd*1.5,140,245)*(P.buff.spd>now()?.68:1)*(K?SKINS[S.skin].run||1:1);s.as=K&&SKINS[S.skin].as||1;const ra=S.rc?S.rc[0]:0;const B=RBON[ra];s.hp*=B[0];s.mp=Math.round(s.mp*B[1]);s.dmg*=B[2];if(ra==7)s.rng=s.rng>1?s.rng+1:2;s.arm=Math.round(s.arm*B[3]);s.step*=B[4];if(ra==1&&naAgua(P))s.step*=.6;s.hp=Math.round(s.hp*(1+petB('hp')));s.dmg*=1+petB('dmg');s.step*=1-petB('vel');return ST=s}
 const bagCap=()=>BAGS[S.bl][0],count=i=>S.bag.reduce((n,b)=>n+(b.i==i?b.q||1:0),0);
 function price(k){const t=ITEMS[k];return t.p||Math.round(Math.pow(t.lv,1.75)*11+30)}
 const sellP=it=>Math.max(1,Math.round(price(it.i)*(ITEMS[it.i].st?.4:.28)*RAR[it.r||0].m**2*(1+(it.u||0)*.15)));
@@ -57,7 +57,7 @@ const dirIdx=(dx,dy)=>(Math.round(Math.atan2(dx,-dy)/(Math.PI/4))+8)%8;
 function area(x,y,r){const a=[];for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++)if(i*i+j*j<=r*r+r*.6&&!sightT(x+i,y+j))a.push([x+i,y+j]);return a}
 function wave(x,y,d,r){const a=[],[dx,dy]=DIR[d];for(let i=1;i<=r;i++){const w=i>>1;if(sightT(x+dx*i,y+dy*i))break;for(let j=-w;j<=w;j++){const u=x+dx*i+dy*j,v=y+dy*i+dx*j;if(!sightT(u,v))a.push([u,v,i])}}return a}
 // tipos: 0 golpe, 1 projétil, 2 área, 3 onda, 4 cura
-function sopro(o,tri){if(tri){const D=o.d!=null?DIR[o.d]:[o.flip?1:-1,0];for(const k of[-1,1])fx.push({t:now()+90,k:'sopro',x:o.x-D[1]*k*.8,y:o.y+D[0]*k*.8-.5,dx:D[0]-D[1]*k*.28,dy:D[1]+D[0]*k*.28})}const t=now(),D=o.d!=null?DIR[o.d]:[o.flip?1:-1,0];fx.push({t,k:'sopro',x:o.x,y:o.y,dx:D[0],dy:D[1]});SFX.fire();for(let i=0;i<9;i++)setTimeout(()=>puffs(o.x+D[0]*(1+i*.55),o.y+D[1]*(1+i*.55)-.3,7,['#fff2a8','#ffb020','#ff5a1a','#c01515'],1.6,1.7),i*55)}
+function sopro(o,tri){const g=tri?1.55:1;if(tri){const D=o.d!=null?DIR[o.d]:[o.flip?1:-1,0];for(const k of[-1,1])fx.push({t:now()+90,k:'sopro',g,x:o.x-D[1]*k*.8,y:o.y+D[0]*k*.8-.5,dx:D[0]-D[1]*k*.28,dy:D[1]+D[0]*k*.28})}const t=now(),D=o.d!=null?DIR[o.d]:[o.flip?1:-1,0];fx.push({t,k:'sopro',g,x:o.x,y:o.y,dx:D[0],dy:D[1]});SFX.fire();for(let i=0;i<9;i++)setTimeout(()=>puffs(o.x+D[0]*(1+i*.55),o.y+D[1]*(1+i*.55)-.3,7,['#fff2a8','#ffb020','#ff5a1a','#c01515'],1.6,1.7),i*55)}
 function playFx(k,x,y,tx,ty,e,r){if(Math.abs(x-P.x)>16||Math.abs(y-P.y)>14)return;const t=now();if(!EL[e])e='fisico';
  if(k==1){const D=Math.hypot(tx-x,ty-y);fx.push({t,k:'proj',x,y,tx,ty,e,dur:60+D*45});fx.push({t:t+60+D*45,k:'hit',x:tx,y:ty,e})}
  else if(k==2){for(const[a,b]of area(tx,ty,clamp(r|0,1,5)))fx.push({t:t+Math.hypot(a-tx,b-ty)*50,k:'hit',x:a,y:b,e});(r>4&&k==2?SFX.boom():SFX.el(e))}
@@ -229,24 +229,35 @@ const lay=L=>memo('L'+L.join(),()=>{const c=mk(),g=c.getContext('2d',{willReadFr
  h.drawImage(f,0,0,32*DX,(32+TOPO)*DX);return o});
 // ---------- animação: o desenho inteiro dobra como borracha. Nada é cortado: cada ponto da tela procura de onde veio no desenho
 const ss=(a,b,x)=>{const t=x<=a?0:x>=b?1:(x-a)/(b-a);return t*t*(3-2*t)},curva=(T,i)=>{const n=T.length,k=Math.floor(i),f=i-k,a=T[Math.min(k,n-1)],b=k+1<n?T[k+1]:0;return a+(b-a)*(f*f*(3-2*f))};
-// jeito de mover cada tipo: devolve quanto o ponto (x,y) anda. ph é a fase do passo
-function campo(ty,kind,i,H=32){const an=kind=='walk',vo=kind=='voo',ph=an||vo?i/8*Math.PI*2:i/4*Math.PI*2,S_=Math.sin(ph),C_=Math.cos(ph),res=(1-C_)/2,k=H/32,at=kind=='att',ca=kind=='cast',gol=at?curva([0,-.8,1,.85,.35],i):0,sobe=ca?curva([0,1,1,.8,.4],i):0,
-  lean=ty=='b'?.05:ty=='s'?.05:ty=='drg'||ty=='hid'?.03:an?.15:.09;
- return(x,Y)=>{const y=Y/k,c=x-15.5,q=ss(18,31,y),alto=1-ss(16,30,y),lado=clamp(c/5,-1,1);let u=-(32-y)*lean,v=0;
-  if(ty=='s'){u+=Math.sin(y/4+ph*(an?1:.999))*(an?1.8:.9)*(.35+.65*y/32);v-=res*alto}
+// passo de verdade: metade do tempo o pé fica no chão e empurra, na outra metade ele levanta, dobra o joelho e vai para a frente (a frente é a esquerda)
+const passoP=(p,A,L)=>{p-=Math.floor(p);if(p<.5)return[-A+p*4*A,0];const t=(p-.5)*2,e=t*t*(3-2*t);return[A-2*A*e,-Math.sin(t*Math.PI)*L]};
+// jeito de mover cada tipo: devolve quanto o ponto (x,y) anda. ph é a fase
+function campo(ty,kind,i,H=32){const an=kind=='walk',vo=kind=='voo',p=i/8,ph=an||vo?p*Math.PI*2:i/4*Math.PI*2,S_=Math.sin(ph),C_=Math.cos(ph),res=(1-C_)/2,k=H/32,at=kind=='att',ca=kind=='cast',gol=at?curva([0,-.8,1,.85,.35],i):0,sobe=ca?curva([0,1,1,.8,.4],i):0,tri=ty=='hid'||ty=='tent',
+  lean=ty=='b'?.05:ty=='s'?.05:ty=='drg'||tri?.03:an?.13:.08,alt=an?Math.abs(Math.sin(p*Math.PI*2))*1.5:0;
+ const base=(x,Y)=>{const y=Y/k,c=x-15.5,q=ss(19,29,y),alto=1-ss(16,30,y);let u=-(32-y)*lean,v=0;
+  if(ty=='s'){u+=Math.sin(y/4+ph)*(an?1.8:.9)*(.35+.65*y/32);v-=res*alto}
   else if(ty=='f'){v+=C_*Math.pow(Math.abs(c)/16,1.3)*(an||vo?5:3.5)-1}
   else if(an){
-   if(ty=='b'){const p=ph+x*.3;u+=Math.cos(p)*1.9*q;v-=Math.max(0,Math.sin(p))*2.4*q;v+=S_*c/16*1*(1-q)-Math.abs(C_)*1*(1-q)}
-   else{const A=ty=='r'?1.5:ty=='drg'||ty=='hid'?2:2.8,L=ty=='r'?.9:2;u+=S_*lado*A*q;v-=Math.max(0,-C_*lado)*L*q;v-=Math.abs(C_)*1.5*(1-q);u-=S_*lado*.7*ss(8,13,y)*(1-ss(17,21,y));if(ty=='r')u+=Math.sin(ph-y/5)*.9*q}}
-  else{v-=res*1.15*alto;u+=lado*res*.35*ss(8,12,y)*(1-ss(17,22,y))}
-  if(ty=='drg'){const asa=ss(17,27,x)*(1-ss(11,18,y)),rabo=ss(21,30,x)*ss(14,19,y),cab=(1-ss(9,17,x))*(1-ss(11,18,y));v+=asa*(vo?S_*5.5-1.5:an?S_*2:Math.sin(ph)*1.2);u+=asa*(vo?C_*1.5:0);v+=rabo*Math.sin(ph-x/5)*(an||vo?2:1.3);v+=cab*Math.sin(ph+1)*.8;u-=cab*(gol*3.5+sobe*2.5);v+=cab*gol*1.5;if(vo)v-=q*1.5}
-  // três cabeças: cada uma se mexe inteira, sem entortar a boca. Só o pescoço dobra
-  if(ty=='hid'||ty=='tent'){const m=1-ss(9,15,Y),l=(1-ss(10,14,x))*(1-ss(17,24,Y))*(1-m),d=ss(17,20,x)*ss(9,12,Y)*(1-ss(20,26,Y)),av=gol*3+sobe*1.6;
-   u+=m*(Math.sin(ph)*.9-av)+l*(Math.sin(ph+2.1)*1-av*1.1)+d*(Math.sin(ph+4.2)*.8-av*.8);v+=m*Math.cos(ph)*.5+l*Math.cos(ph+2.1)*1.1+d*Math.cos(ph+4.2)*.9;u+=lean*(32-y)*.6;
-   if(ty=='hid')v+=ss(21,29,x)*ss(30,36,Y)*Math.sin(ph-x/5)*1.2;else u+=Math.sin(ph-y*.7+x*.12)*(an?2.4:1.3)*ss(21,31,y)}
+   if(ty=='b'||ty=='cen'){const d=passoP(p*2+x*.055,1.9,2.6),z=ty=='b'?ss(8,13,x):1;u+=d[0]*q*z;v+=d[1]*q*z-alt*(1-q*z);if(ty=='b')v+=S_*c/16*(1-q)}
+   else if(ty=='tent'){v-=alt*(1-q)}
+   else{const G=ty=='drg'||tri,A=ty=='r'?1.7:G?2.6:3.4,L=ty=='r'?1:G?3.4:3.2,e=passoP(p,A,L),d=passoP(p+.5,A,L),w=ss(-3.2,3.2,c),joe=ss(20,24,y)*(1-ss(25,29,y));
+    u+=(e[0]*(1-w)+d[0]*w)*q+(e[1]*(1-w)+d[1]*w)*joe*.55;v+=(e[1]*(1-w)+d[1]*w)*q-alt*(1-q);
+    // o quadril acompanha o pé e o braço vai ao contrário da perna do mesmo lado
+    u-=(e[0]*(1-w)+d[0]*w)*.38*ss(3,6,Math.abs(c))*ss(11,15,y)*(1-ss(18,21,y));if(ty=='r')u+=Math.sin(ph-y/5)*.8*q;if(G)u+=S_*.8*(1-q)}}
+  else{v-=res*1.1*alto;u+=clamp(c/5,-1,1)*res*.35*ss(8,12,y)*(1-ss(17,22,y))}
+  if(ty=='drg'){const asa=ss(17,27,x)*(1-ss(11,18,y)),rabo=ss(21,30,x)*ss(14,19,y)*(1-ss(25,28,y));v+=asa*(vo?S_*5.5-1.5:an?S_*2:S_*1.2);u+=asa*(vo?C_*1.5:0);v+=rabo*Math.sin(ph-x/5)*(an||vo?2:1.3);if(vo)v-=q*1.5}
+  if(ty=='hid')v+=ss(22,29,x)*ss(30,35,Y)*(1-ss(42,45,Y))*Math.sin(ph-x/5)*1.3;
+  if(ty=='tent')u+=Math.sin(ph-y*.7+x*.12)*(an?2.4:1.3)*ss(21,31,y);
   if(at){u-=gol*(32-y)*.13;if(gol<0)v-=gol*(32-y)/32*1.5}
   if(ca){v-=sobe*2.2*alto;u+=Math.sin(i*2.2)*.4*alto}
-  return[u,v]}}
+  return[u,v]};
+ // cabeças andam inteiras, sem mudar nenhum ponto do desenho: só o pescoço dobra
+ const Z=[],cab=(w,x,y,du=0,dv=0)=>{const[u,v]=base(x,y);Z.push([w,Math.round((u+du)*DX)/DX,Math.round((v+dv)*DX)/DX])},av=gol*2.5+sobe*1.4;
+ if(tri){const L=(x,Y)=>(1-ss(11,14,x))*ss(5,6,Y)*(1-ss(17,23,Y)),R=(x,Y)=>ss(16.5,18,x)*ss(9.5,10.5,Y)*(1-ss(20.5,25,Y));
+  cab((x,Y)=>1-ss(10.5,17,Y),17,12,S_*.7-av,C_*.5);cab(L,9,17,Math.sin(ph+.8)*.8-av,Math.cos(ph+.8)*.7);cab(R,21,20,Math.sin(ph+1.6)*.7-av*.8,Math.cos(ph+1.6)*.7)}
+ else if(ty=='drg')cab((x,Y)=>(1-ss(12,17,x))*(1-ss(11,16,Y)),13,13,-av*1.2,Math.sin(ph+1)*.6+gol);
+ else if(ty=='h'||ty=='r'||ty=='cen')cab((x,Y)=>(1-ss(8.5,12,Y))*(1-ss(7,10,Math.abs(x-15.5))),15.5,8);
+ return Z.length?(x,Y)=>{let[u,v]=base(x,Y);for(const[w,a,b]of Z){const k=w(x,Y);if(k>0){u+=(a-u)*k;v+=(b-v)*k}}return[u,v]}:base}
 // W,H em pontos do desenho; X,Y é onde fica o canto do boneco. extra soma um balanço (capa)
 function dobraDes(g,src,X,Y,F,extra){const w=src.pw,h=src.ph,t=src.pt,px=src.px;if(!px){g.drawImage(src,X,Y-t,w,h);return}const x0=-9,x1=w+9,y0=-t-4,y1=h-t+1,W2=(x1-x0)*DX,H2=(y1-y0)*DX,o=new Uint32Array(W2*H2);
  for(let b=0;b<H2;b++){const y=y0+(b+.5)/DX;for(let a=0;a<W2;a++){const x=x0+(a+.5)/DX;let d=F(x,y),e=extra?extra(x,y):0;d=F(x-d[0]-e,y-d[1]);if(extra)e=extra(x-d[0]-e,y-d[1]);d=F(x-d[0]-e,y-d[1]);const p=Math.floor(x-d[0]-e),q=Math.floor(y-d[1])+t;if(p>=0&&p<w&&q>=0&&q<h)o[b*W2+a]=px[q*w+p]}}
@@ -299,7 +310,7 @@ function dollL(sex,hair,o,back,skin,voc,rc){const K=SKINS[skin],w=ITEMS[o[3]],vc
  else if(ra==4)L=['d_min'+cor,D[4],D[5],D[1],K&&K.h||elmo?D[0]:'','d_corno'];
  else if(ra>4){L=[`d_${ra==5?'cen':'nag'}${cor}_${b}`,back?`d_costas_${b}${hair}^`:'',D[1]+'^',back?'':'d_hair'+hair,D[0]];if(ra==5)cl='';rb=1}
  else L=[back?`d_costas_${b}${hair}`:'d_human_'+b,D[4],D[5],D[1],back&&D[0]?'':'d_hair'+hair,D[0]];
- return{L:L.filter(Boolean),wp:D[3],sh:D[2],bk:!!back,cl,tam:ra==4||ra==5?1.14:1,ty:rb?'r':'h',bow:!!(w&&w.v&&w.v[0]==1)}}
+ return{L:L.filter(Boolean),wp:D[3],sh:D[2],bk:!!back,cl,tam:ra==4||ra==5?1.14:1,ty:ra==5?'cen':rb?'r':'h',bow:!!(w&&w.v&&w.v[0]==1)}}
 const showL=(sex,hair,v,rc)=>{const M=MODELOS[v*3+((rc&&rc[2])||0)],R=dollL(sex,hair,['','','','','',''],false,'',v,rc);R.wp=M.w;R.sh=M.s||'';R.bow=v==1;return R};
 let shake=0;const parts=[];
 const puffs=(x,y,n,c,v=1,up=1)=>{for(let i=0;i<n;i++)parts.push({x:x*32+16+rnd(-7,7),y:y*32+rnd(14,28),vx:rnd(-26,26)*v,vy:rnd(-46,-8)*up,c:Array.isArray(c)?c[i%c.length]:c,t:now(),l:rnd(260,620),s:Math.random()<.4?3:2});if(parts.length>420)parts.splice(0,parts.length-420)};
@@ -371,7 +382,7 @@ function draw(){if(!playing)return cover();quadro(VW,VH);const t=now(),me=playin
  for(let i=fx.length;i--;){const f=fx[i],a=t-f.t;if(a<0)continue;const X=Math.round(f.x*32-ox),Y=Math.round(f.y*32-oy);let D=400;
   if(f.k=='proj'){D=f.dur;if(a<D){const q=a/D,x=Math.round((f.x+(f.tx-f.x)*q)*32-ox),y=Math.round((f.y+(f.ty-f.y)*q)*32-oy)-6,d=dirIdx(f.tx-f.x,f.ty-f.y);tile(f.e=='fogo'?'e_searing_ray'+(2+(a/50|0)%3):f.e=='gelo'?'e_icicle'+d:f.e=='terra'?'e_poison_arrow'+d:f.e=='energia'?'e_magic_dart'+(a/40|0)%6:'e_stone_arrow'+d,x,y);if(f.e!='fisico')lights.push([x+16,y+16,2.5])}}
   else if(f.k=='hit'){D=f.e=='fisico'?200:480;if(a<D){const q=a/D,n=q<.3?0:q<.55?2:q<.8?1:0;if(f.e=='fisico'){lc.strokeStyle='#fff';lc.lineWidth=2;lc.beginPath();const w=q*24;lc.moveTo(X+26-w,Y+4+w);lc.lineTo(X+28,Y+2);lc.moveTo(X+26-w*.7,Y+10+w*.7);lc.lineTo(X+30,Y+8);lc.stroke()}else if(f.e=='sol'){tile(a%140<70?'e_bolt06':'e_searing_ray'+(3+(f.x+f.y&1)),X,Y);if(a<200&&(f.x*3+f.y)%4==0&&!f.pz){f.pz=1;puffs(f.x,f.y,3,['#fff6c0','#ffd23a'],1.2,1.6)}}else if(f.e=='energia'){tile('e_zap'+((a/60|0)+f.x+f.y&3),X,Y);tile(a%120<60?'e_bolt05':'e_bolt07',X,Y)}else tile('e_'+EL[f.e][1]+n,X,Y);if(f.e!='fisico')lights.push([X+16,Y+16,2])}}
-  else if(f.k=='sopro'){D=900;const px=-f.dy,py=f.dx;for(let i=0;i<13;i++){const q=i/12,ini=q*260,b=(a-ini)/520;if(b<0||b>1)continue;const d=1+q*4.6,w=Math.sin(i*2.4+t/70)*q*.9,s=(14+q*44)*(1-b*.35),z=spr('e_cloud_fire'+((t/60+i|0)%3)),x=(f.x+f.dx*d+px*w)*32-ox+16,y=(f.y+f.dy*d+py*w)*32-oy+6;lc.globalAlpha=1-b*b;lc.drawImage(atlas,z[0],z[1],32,32,x-s/2,y-s/2,s,s);if(i%3==0)lights.push([x,y,2+q*2])}lc.globalAlpha=1}
+  else if(f.k=='sopro'){D=900;const px=-f.dy,py=f.dx;for(let i=0;i<13;i++){const q=i/12,ini=q*260,b=(a-ini)/520;if(b<0||b>1)continue;const g_=f.g||1,d=1+q*4.6*g_,w=Math.sin(i*2.4+t/70)*q*.9,s=(14+q*44)*g_*(1-b*.35),z=spr('e_cloud_fire'+((t/60+i|0)%3)),x=(f.x+f.dx*d+px*w)*32-ox+16,y=(f.y+f.dy*d+py*w)*32-oy+6;lc.globalAlpha=1-b*b;lc.drawImage(atlas,z[0],z[1],32,32,x-s/2,y-s/2,s,s);if(i%3==0)lights.push([x,y,2+q*2])}lc.globalAlpha=1}
   else if(f.k=='heal'){D=600;for(let j=0;j<6;j++){const q=(a/600+j/6)%1;lc.fillStyle=j%2?'#6dff7a':'#eaffc0';lc.fillRect(X+4+(j*37%24),Y+30-q*30,2,j%3?2:4)}}
   else if(f.k=='ring'){D=700;const q=a/D;lc.strokeStyle='#ffd84a';lc.lineWidth=2;lc.globalAlpha=1-q;lc.strokeRect(X+16-q*40,Y+16-q*40,q*80,q*80);lc.strokeRect(X+16-q*24,Y+16-q*24,q*48,q*48);lc.globalAlpha=1}
   else if(f.k=='puff'){lc.globalAlpha=clamp(1-a/400,0,1);tile('e_smoke',X,Y);lc.globalAlpha=1}
