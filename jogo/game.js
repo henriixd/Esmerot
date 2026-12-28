@@ -255,7 +255,7 @@ const ss=(a,b,x)=>{const t=x<=a?0:x>=b?1:(x-a)/(b-a);return t*t*(3-2*t)},curva=(
 const passoP=(p,A,L)=>{p-=Math.floor(p);if(p<.5)return[-A+p*4*A,0];const t=(p-.5)*2,e=t*t*(3-2*t);return[A-2*A*e,-Math.sin(t*Math.PI)*L]};
 // ---------- estilo antigo: poucos quadros, tudo em ponto inteiro. Parado é parado; andando só mexem as pernas (e o corpo sobe 1 ponto no meio do passo); no golpe só a arma
 const PASSO=[0,1,2,1,0,-1,-2,-1];
-function campo(ty,kind,i,H=32,bk=false){const fr=kind=='walkv',an=kind=='walk'||fr,vo=kind=='voo',k=H/32,tri=ty=='hid'||ty=='tent',G=ty=='drg'||tri,f=an?PASSO[(i|0)%8]:0,lado=Math.sign(f),n=Math.abs(f)/2,R=Math.round,
+function campo(ty,kind,i,H=32,bk=false,sol=false){const fr=kind=='walkv',an=kind=='walk'||fr,vo=kind=='voo',k=H/32,tri=ty=='hid'||ty=='tent',G=ty=='drg'||tri,f=an?PASSO[(i|0)%8]:0,lado=Math.sign(f),n=Math.abs(f)/2,R=Math.round,
   lean=fr||bk?0:ty=='b'||ty=='s'?.05:G?.03:.1,bob=an&&n==1?-1:0,ph=i/8*Math.PI*2,S_=Math.sin(ph),bote=kind=='att'?[0,0,-3,-2,0][i|0]||0:0;
  return(x,Y)=>{const y=Y/k,c=x-15.5;let u=-(32-y)*lean,v=0;
   // inseto: as perninhas mexem alternadas, o corpo fica firme
@@ -269,7 +269,9 @@ function campo(ty,kind,i,H=32,bk=false){const fr=kind=='walkv',an=kind=='walk'||
    else{const w=fr?ss(-.8,.8,c-(G?.5:0)):ss(-2.8,2.8,c-(G?.5:0)),L=ty=='r'?.55:1;
     // um pé levanta e passa, o outro fica no chão
     if(fr){const e=lado>0?1-w:lado<0?w:0;v-=e*n*(G?3:2.6)*L*q}
-    else{const e=lado>0?1-w:w;u+=-(1-w)*lado*n*3*L*q+w*lado*n*3*L*q;v-=e*n*2*L*q}}}
+    else{const e=lado>0?1-w:w,D=G?3:lado>0?.7:2.3,ju=G?0:.9;u+=(w-(1-w))*(lado*n*D-ju)*L*q;v-=e*n*2.4*L*q}}}
+  // armadura do Rei Sol: pés mais juntos também parado
+  if(sol){const w=ss(-2.8,2.8,c);u+=(1-2*w)*(an?.8:1.7)*ss(20,27,y)}
   // asas e rabo: só andando ou voando
   if(ty=='drg'){const asa=ss(17,27,x)*(1-ss(11,18,y));if(vo){v+=asa*(S_*5.5-1.5)-q*1.5;u+=asa*Math.cos(ph)*1.5}else if(an)v+=asa*f*.7;if(an)v+=ss(21,30,x)*ss(14,19,y)*(1-ss(25,28,y))*f*.6;u+=bote*(1-ss(12,17,x))*(1-ss(11,16,y))}
   if(tri){u+=bote*(1-ss(10.5,17,Y));if(ty=='hid'&&an)v+=ss(22,29,x)*ss(30,35,Y)*(1-ss(42,45,Y))*f*.6}
@@ -284,7 +286,7 @@ function dobraDes(g,src,X,Y,F,extra){const w=src.pw,h=src.ph,t=src.pt,px=src.px;
 const layW=k=>memo('w'+k,()=>{const s=lay(k.split('|'));if(!s.px)return s;const h=s.ph,q=s.px.slice(),R=[];for(let y=0;y<h;y++){let a=99,b=-1;for(let x=0;x<32;x++)if(q[y*32+x]>>>24){if(x<a)a=x;b=x}R.push(b<0?null:[a,b])}const cor=y=>{let n=0;for(let x=0;x<32;x++){const c=q[y*32+x];if(c>>>24&&(c&0xffffff))n++}return n};let u=-1;for(let y=0;y<h;y++){if(!cor(y))continue;if(u>=0&&y-u>1&&y-u<12){const A=R[u],B=R[y],w=Math.min(A[1]-A[0],B[1]-B[0],5);for(let j=u+1;j<y;j++){const f=(j-u)/(y-u),m=Math.round((A[0]+A[1])/2*(1-f)+(B[0]+B[1])/2*f);let src=[];for(let x=0;x<32;x++){const c=q[(f<.5?u:y)*32+x];if(c>>>24&&(c&0xffffff))src.push(c)}const n=Math.max(1,Math.min(src.length,w-1));for(let x=0;x<32;x++)q[j*32+x]=0;for(let e=0;e<n+2;e++){const x=m-(n+2>>1)+e;if(x>=0&&x<32)q[j*32+x]=e==0||e==n+1?PRETO:src[Math.min(src.length-1,e-1)]}}}u=y}
  const f=mk(32,h);f.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(q.buffer),32,h),0,0);const o=mk(32*DX,h*DX),z=o.getContext('2d');z.imageSmoothingEnabled=false;z.drawImage(f,0,0,32*DX,h*DX);return o});
 const GIRO=[0,.7,-1.5,-1,-.3];
-function pose(L,wp,ty,kind,i,bow,sh='',cl='',bk=false){if(ty=='hid')return poseH(L,wp,sh,kind,i,bow,bk);if(rigDe(L)){const q=poseQ(L,kind,i);if(q)return q}return memo([L.join(),wp,sh,cl,bk,ty,kind,i].join('|'),()=>{const src=lay(L),t=mk(PW*DX,PH*DX),g=t.getContext('2d'),X=FX-16,Y=FY-32,F=campo((L[0]||'').startsWith('d_drg')?'drg':ty,kind,i,32,bk),fr=kind=='walkv',an=kind=='walk'||fr,ph=i/(an||kind=='voo'?8:4)*Math.PI*2;g.scale(DX,DX);g.imageSmoothingEnabled=false;
+function pose(L,wp,ty,kind,i,bow,sh='',cl='',bk=false){if(ty=='hid')return poseH(L,wp,sh,kind,i,bow,bk);if(rigDe(L)){const q=poseQ(L,kind,i);if(q)return q}return memo([L.join(),wp,sh,cl,bk,ty,kind,i].join('|'),()=>{const src=lay(L),t=mk(PW*DX,PH*DX),g=t.getContext('2d'),X=FX-16,Y=FY-32,F=campo((L[0]||'').startsWith('d_drg')?'drg':ty,kind,i,32,bk,L.includes('d_kb_ouro')),fr=kind=='walkv',an=kind=='walk'||fr,ph=i/(an||kind=='voo'?8:4)*Math.PI*2;g.scale(DX,DX);g.imageSmoothingEnabled=false;
  const meio=v=>Math.round(v*DX)/DX,sld=()=>{if(!sh)return;const[u,v]=F(21,18);g.drawImage(lay(sh.split('|')),X+meio(u)+(/^d_(f_|drc)/.test(L[0])?2:0),Y-TOPO+meio(v),32,32+TOPO)};
  const capa=()=>{if(cl){const asa=/^(d_drw|d_kw_)/.test(cl);dobraDes(g,lay([cl]),X,Y,asa?(x,y)=>{const[u,v]=F(x,y),w=Math.pow(Math.abs(x-15.5)/16,1.3);return[u,v+Math.sin(ph)*w*(kind=='voo'?5:an?1.6:0)]}:F,asa?null:(x,y)=>Math.sin(ph-y/5)*0+(an?PASSO[(i|0)%8]*.6*ss(14,30,y)+(fr?0:ss(12,30,y)):0))}};if(!bk)capa();
  if(bk)sld();if(wp){const fm=(L[0]||'').startsWith('d_drc')?DRC:(L[0]||'').startsWith('d_f_')&&Object.values(FORMA).find(f=>'d_f_'+f.k==L[0].replace(/_b$/,'')),[hx,hy]=fm&&fm.mao||[9,18],[u,v]=F(hx,hy);const gira=j=>bow?0:kind=='att'?curva(GIRO,j):0,ar=(j,al)=>{g.save();g.globalAlpha=al;g.translate(X+hx+meio(u),Y+hy+meio(v));g.rotate(gira(j));g.drawImage(layW(wp),-hx-(hx!=9?9-hx:0),-18-TOPO,32,32+TOPO);g.restore()};if(kind=='att'&&!bow&&i>=1.5&&i<=3){ar(Math.max(1,i-.7),.18);ar(Math.max(1,i-.35),.35)}ar(i,1)}

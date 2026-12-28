@@ -282,3 +282,4 @@ body.pre #bpes,body.pre #ev{display:none}
 .cel #modal .box[data-es] .tabs .btn,.cel #modal .box[data-dg] .tabs .btn{flex:1 1 84px;font-size:16px;padding:0 2px;min-width:0}
 @media(min-width:761px) and (pointer:fine),(min-width:761px) and (min-height:501px){#right #tr{grid-template-columns:repeat(60,1fr)}#right #tr .btn{grid-column:span 12;font-size:16px;padding:2px 0;min-width:0}#right #tr #bst,#right #tr #bms,#right #tr #bmg{grid-column:span 20;font-size:19px}#right #tr #bshop,#right #tr #bav{grid-column:span 30}}
 .deit .esp_{width:auto;max-height:132px}
+@media(min-width:761px) and (pointer:fine),(min-width:761px) and (min-height:501px){#right #tr{display:flex;flex-wrap:wrap;gap:4px;width:auto;min-width:0}#right #tr .btn{flex:1 1 auto;width:auto;white-space:nowrap;padding:2px 3px;font-size:15px}#right #tr #bst,#right #tr #bms,#right #tr #bmg{flex:1 1 30%}#right #tr #bshop,#right #tr #bav{flex:1 1 45%}}
