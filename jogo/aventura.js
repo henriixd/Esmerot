@@ -16,7 +16,7 @@ const MONTA={cavm:{n:'Cavalo Marrom',v:.1,o:10000,z:1.3},wolf:{n:'Lobo Cinzento'
  tamO=o=>{const r=o==P?S.rc&&S.rc[0]:o.rc&&o.rc[0];const k=o==P?S.skin:o.ro;return(r==7?1.7:r==3?1.5:r==2?1.14:r>7?tamR(r):1)*(k=='ouro'?SKINS.ouro.size:1)},
  MT={chega:300,pula:420,desce:620},
  // guarda quando montou ou desceu, para animar (vale para você e para os outros)
- mAg=(o,m)=>{m=o.voa?'':m||'';if(o._mo===undefined)o._mo=m;else if(o._mo!=m){o.mv_=o._mo;o._mo=m;o.mt0=now()}return m||(o.mv_&&now()-o.mt0<MT.desce?o.mv_:'')},
+ mAg=(o,m)=>{m=o.voa||EHC(o==P?S&&S.rc:o.rc)?'':m||'';if(o._mo===undefined)o._mo=m;else if(o._mo!=m){o.mv_=o._mo;o._mo=m;o.mt0=now()}return m||(o.mv_&&now()-o.mt0<MT.desce?o.mv_:'')},
  // lugar da sela e da cabeça em cada desenho (de 0 a 32), para sentar no ponto certo das costas
  SELA={cavm:[20,13,7,7],cavb:[20,13,7,7],cavp:[20,13,7,7],raiju:[16,12,5,21],cato:[20,7,8,20],mant:[17,10,8,19],mamu:[18,4.5,9,14],mamd:[18,4.5,9,14],hhog:[16,8.5,7,14],griz:[18,7.5,7,12],drac:[17,17,8,20],wolf:[16,12.5,6,21],yak:[18,9,6,14],bear:[17,10.5,8,17],pbear:[19,7.5,7,12],hhound:[18,10.5,7,19],elef:[18,4.5,9,14],grif:[16,11,9,13],tart:[17,9,7,20],hipo:[15,12,9,7]},
  escM=(o,m)=>1.3*(MONTA[m].z||1)*tamO(o),

@@ -30,7 +30,7 @@ const inTiles=(tl)=>{const h=new Set(tl.map(a=>I(a[0],a[1]))),r=regOf(P.x,P.y);r
 function healMe(h){h=Math.round(h);if(!(h>0)||S.hp<=0)return;S.hp=Math.min(ST.hp,S.hp+h);float(P.x,P.y,'+'+h,'#6dff7a');dirty=1}
 function cast(i){if(!playing||S.hp<=0)return;const t=now();if(i==6||i==7)return quick(i==6?'hp':'mp');
  const st=i==5,dr=st&&(S.skin=='ouro'?SOLPOW:soproDe()||skPw());if(st&&!dr&&!STAFF[ST.el])return log('Equipe uma arma mágica para usar o poder dela.','warn');
- let s=dr?{...dr,id:'st',lv:1,m:20+ST.lv,cd:5000}:st?{...STAFF[ST.el],id:'st',el:ST.el,lv:1,m:25+ST.lv,cd:5000}:slotHab(i);if(!s)return magWin(i<5?i:i-3);if(S.rc[0]==7&&!dr&&s.r&&!['heal','bigheal'].includes(s.t))s=s.r==1&&s.t=='strike'?{...s,r:2}:{...s,r:s.r+(s.r<8?1:0)};
+ let s=dr?{...dr,id:'st',lv:1,m:20+ST.lv,cd:5000}:st?{...STAFF[ST.el],id:'st',el:ST.el,lv:1,m:25+ST.lv,cd:5000}:slotHab(i);if(!s)return magWin(i<5?i:i-3);if((S.rc[0]==7||S.rc[0]==24)&&!dr&&s.r&&!['heal','bigheal'].includes(s.t))s=s.r==1&&s.t=='strike'?{...s,r:2}:{...s,r:s.r+(s.r<8?1:0)};
  if(!st&&!knows(s))return log(`${s.n} libera no nível ${s.lv}.`,'warn');const ck=s.id;if((P.cd[ck]||0)>t)return;const mana=manaOf(s);if(S.mp<mana){SFX.no();return log('Mana insuficiente.','warn')}
  const me=ME,el_=s.el||'terra',go=(ms,f)=>setTimeout(()=>{if(playing&&ME==me&&S.hp>0)f()},ms),hitAll=(tl,k)=>{const l=inTiles(tl);let d=0;for(const q of l){const v=sdmg(k);d+=v;dmgMob(q,v,el_)}if(l[0]&&!target&&!l[0].dead)setTarget(l[0]);return d},fxAt=(k,x,y,u,v,r=0)=>{playFx(k,x,y,u,v,el_,r);ring('e',[k,x,y,u,v,el_,r])};
  let m=target;
@@ -51,7 +51,7 @@ function cast(i){if(!playing||S.hp<=0)return;const t=now();if(i==6||i==7)return 
  case'tarea':fxAt(2,P.x,P.y,mx,my,s.r);hitAll(area(mx,my,s.r),s.k);break;
  case'area':if(s.ult){big(s.n+'!',EL[el_][0]);for(let j=1;j<=s.r;j++)go(j*70,()=>puffs(P.x,P.y,10,EL[el_][0],j,1.6))}fxAt(2,P.x,P.y,P.x,P.y,s.r);hitAll(area(P.x,P.y,s.r),s.k);break;
  case'reap':fxAt(2,P.x,P.y,P.x,P.y,s.r);healMe(Math.min(ST.hp*.5,hitAll(area(P.x,P.y,s.r),s.k)*.25));break;
- case'wave':{if(dr==BREATH||dr==BREATH3){if(m&&!m.dead&&dist(P,m)<=7)face(m);sopro(P,dr==BREATH3);shake=t+350}if(m&&!m.dead&&dist(P,m)<=7)face(m);const r=P.d*16+Math.min(15,s.r);fxAt(3,P.x,P.y,P.x,P.y,r);hitAll(wave(P.x,P.y,P.d,s.r),s.k);break}}
+ case'wave':{if(dr==BREATH9){if(m&&!m.dead&&dist(P,m)<=13)face(m);fogao(P)}if(dr==BREATH||dr==BREATH3){if(m&&!m.dead&&dist(P,m)<=7)face(m);sopro(P,dr==BREATH3);shake=t+350}if(m&&!m.dead&&dist(P,m)<=7)face(m);const r=P.d*16+Math.min(15,s.r);fxAt(3,P.x,P.y,P.x,P.y,r);hitAll(wave(P.x,P.y,P.d,s.r),s.k);break}}
  if(s.t!='strike'||s.r>1)glow(P,el_);if(s.k>=1.6&&['area','wave','rain','reap'].includes(s.t))shake=t+(s.ult?500:240);if(['buff','bless'].includes(s.t)){fx.push({t,k:'ring',x:P.x,y:P.y});calc()}
  S.mp-=mana;P.cd[ck]=t+s.cd;P.cd['m'+ck]=s.cd;skill('m',Math.min(400,Math.max(s.m,20)));dirty=1}
 // ---------- janela de magias
