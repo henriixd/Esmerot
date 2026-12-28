@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=47;
+const VERSAO=48;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -191,7 +191,7 @@ const SKINS={
  aniq:{n:'Aniquilador',job:1,p:2500,k:'kj_annihilator',pw:{n:'Orbe Aniquilador',ic:'z_orb_of_destruction',t:'chain',r:7,h:6,k:2.8,el:'energia'},b:{hp:30,dmg:45,arm:25,spd:10,mp:50}},
  incen:{n:'Incendiário',job:1,p:3500,k:'kj_scorcher',pw:{n:'Mãos em Chamas',ic:'z_inner_flame',t:'area',r:4,k:3.4,el:'fogo'},b:{hp:40,dmg:52,arm:35,spd:15,crit:6}},
  dragao:{n:'Imperador Dragão',voa:1,p:5000,k:'k_drag',h:'kh_drag',c:'kw_drag',b:{hp:60,dmg:60,arm:50,spd:25},aura:1},
- ouro:{n:'Armadura do Rei Sol',voa:1,p:1e9,k:'k_ouro',h:'kh_ouro',l:'kl_ouro',f:'kb_ouro',c:'kw_ouro',b:{hp:900,dmg:500,arm:150,spd:20},run:.9,as:2.5,size:1.25,gold:1}};
+ ouro:{n:'Armadura do Rei Sol',voa:1,p:10000,k:'k_ouro',h:'kh_ouro',l:'kl_ouro',f:'kb_ouro',c:'kw_ouro',b:{hp:900,dmg:500,arm:150,spd:20},run:.9,as:2.5,size:1.25,gold:1}};
 const BREATH3={n:'Sopro Triplo',i:'breath',t:'wave',r:9,k:7.5,el:'fogo'},PODER={14:{n:'Noite Eterna',ic:'z_darkness',t:'area',r:5,k:4.4,el:'sombra',ult:1},15:{n:'Sopro da Morte',ic:'z_corpse_rot',i:'poison',t:'wave',r:8,k:4.8,el:'sombra'},16:{n:'Tempestade Viva',ic:'z_tornado',t:'chain',r:7,h:8,k:3.2,el:'energia'},17:{n:'Terremoto Gigante',ic:'z_shatter',t:'area',r:5,k:4.4,el:'terra',ult:1},18:{n:'Luz Divina',ic:'z_dazzling_spray',t:'reap',r:5,k:4,el:'sol'},19:{n:'Mil Foguetes',ic:'z_fireball',t:'multi',r:8,h:10,k:1.1,el:'fogo'},20:{n:'Raio do Titã',ic:'z_chain_lightning',t:'chain',r:7,h:7,k:3.6,el:'energia'},21:{n:'Tempestade do Deserto',ic:'z_sandblast',t:'rain',r:3,h:7,k:1.5,el:'terra'},22:{n:'Tsunami',ic:'z_ozocubus_refrigeration',t:'wave',r:8,k:4.8,el:'gelo'},23:{n:'Raízes do Mundo',ic:'z_summon_forest',t:'reap',r:5,k:4,el:'terra'}},skPw=()=>S.skin=='dragao'?BREATH:SKINS[S.skin]&&SKINS[S.skin].pw||null,soproDe=()=>S&&S.rc?S.rc[0]==7?BREATH3:S.rc[0]==3?BREATH:PODER[S.rc[0]]||null:null;
 const BREATH={n:'Sopro do Dragão',i:'breath',t:'wave',r:6,k:3.2,el:'fogo'};
 const GEMS=[[10,1000],[100,9000],[1000,80000]];
