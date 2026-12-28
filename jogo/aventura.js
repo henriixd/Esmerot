@@ -23,7 +23,7 @@ const MONTA={wolf:{n:'Lobo Cinzento',v:.12,o:20000},yak:{n:'Iaque Peludo',v:.16,
  sela=(o,m)=>{const v=mAg(o,m),q=now()-(o.mt0||-1e5);if(!v)return 0;const h=altS(o,v);if(o._mo){const k=clamp((q-MT.chega)/MT.pula,0,1);return h*k*k*(3-2*k)+Math.sin(k*Math.PI)*.75}const k=clamp(q/360,0,1);return h*(1-k)+Math.sin(k*Math.PI)*.5},
  sentado=o=>!!o._mo&&!o.voa&&now()-(o.mt0||-1e5)>MT.chega+MT.pula*.8;
 // galope: o bicho inclina e sobe a cada passo; quem está em cima balança um pouquinho atrasado
-const galope=(k,at=0)=>k>=0?{y:Math.abs(Math.sin((k-at)*Math.PI))*.16,a:Math.sin((k-at)*Math.PI*2)*.085}:{y:Math.sin(now()/520-at*4)*.018,a:0};
+const galope=(k,at=0)=>k>=0?{y:Math.abs(Math.sin((k-at)*Math.PI))*.07,a:Math.sin((k-at)*Math.PI*2)*.022}:{y:Math.sin(now()/520-at*4)*.018,a:0};
 function gira(l,a,f){const x=Math.round(l[0]*32-ox)+16,y=Math.round(l[1]*32-oy)+30;lc.save();lc.translate(x,y);lc.rotate(a);lc.translate(-x,-y);f();lc.restore()}
 function montaDraw(o,l,k){const M=MONTA[k],q=o.mq_||(o.mq_={id:3}),t=now(),e=t-(o.mt0||-1e5),dir=o.flip?1:-1,sai=!o._mo;let dx=0,al=1,kk=l[2],cai=0;Object.assign(q,{x:o.x,y:o.y,flip:o.flip,d:1});
  if(sai){const u=clamp((e-180)/(MT.desce-180),0,1);dx=dir*u*u*3.2;al=1-u*u;kk=(e/170)%1}else if(e<MT.chega){const u=e/MT.chega;dx=-dir*(1-u)*(1-u)*3.2;al=Math.min(1,u*2.2);kk=(e/150)%1}else{const u=(e-MT.chega-MT.pula*.9)/170;if(u>0&&u<1)cai=Math.sin(u*Math.PI)*.09}

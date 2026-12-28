@@ -1,5 +1,5 @@
 // Esmerot: tabelas do jogo (itens, monstros, magias, missões). Mexa aqui para balancear.
-const VERSAO=54;
+const VERSAO=55;
 const VOC=[
  {n:'Cavaleiro',hp:15,mp:5,start:['club','robe'],d:'Corpo a corpo, aguenta muito dano.',sk:'Espada',show:['cl_red','pants','bo1','b_scale','s_1','x_lsword']},
  {n:'Arqueiro',hp:10,mp:12,start:['sbow','robe'],d:'Ataca de longe com arcos e bestas.',sk:'Distância',show:['cl_green','pants','bo4','b_leath','h_cap','x_bow']},
@@ -178,7 +178,7 @@ const SP=[
 const STAFF={sombra:{n:'Alma Penada',ic:'z_haunt',t:'area',r:2,k:1.6},fogo:{n:'Chuva de Fogo',i:'fstorm',t:'tarea',r:2,k:1.5},gelo:{n:'Explosão de Gelo',i:'istorm',t:'area',r:2,k:1.6},energia:{n:'Relâmpago',i:'bolt',t:'wave',r:5,k:1.4},terra:{n:'Nuvem Venenosa',i:'poison',t:'tarea',r:2,k:1.45}};
 
 // jeito de se mexer: h pessoa, b bicho de quatro patas, s rastejante, f voador, r de manto
-const MOVE={};for(const[t,l]of[['b','rat roach hog wolf spider bear frog redb tara wspi orbs scor escor sphinx pbear ibeast idrag drag gdrag sdrag hydra hhound'],['s','worm adder mocc naga'],['f','bat ghost'],['r','orcm orcb vamp lich lichb']])for(const k of l.split(' '))MOVE[k]=t;
+const MOVE={};for(const[t,l]of[['i','roach spider redb tara wspi orbs scor escor'],['b','rat hog wolf bear frog sphinx pbear ibeast idrag drag gdrag sdrag hydra hhound'],['s','worm adder mocc naga'],['f','bat ghost'],['r','orcm orcb vamp lich lichb']])for(const k of l.split(' '))MOVE[k]=t;
 // roupas da loja: k corpo, h cabeça, l calça, c capa ou asas; b: bônus em % (vida, dano, defesa, velocidade)
 const SKINS={
  monge:{n:'Monge Azul',p:35,k:'k_monge',r:1},ninja:{n:'Ninja da Noite',p:40,k:'k_ninja',h:'kh_ninja',l:'kl_ninja',c:'cl_black'},bobo:{n:'Bobo da Corte',p:45,k:'k_bobo',h:'kh_bobo'},pirata:{n:'Pirata do Mar Azul',p:50,k:'k_pirata',h:'kh_pirata'},
